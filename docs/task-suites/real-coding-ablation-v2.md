@@ -12,7 +12,7 @@ Current object of study:
 development assistant: Codex
 studied harness: Claude Code
 backend route/model: MiMo, e.g. mimo-v2.5-pro
-measurement layer: make-agents-cheaper audit/eval
+measurement layer: agentcheaper audit/eval
 ```
 
 The skill layer is not used as the primary evidence source. Skill-guided runs belong to the auxiliary usability ablation.
@@ -313,4 +313,4 @@ The suite is ready for measurement when:
 - every task can run under both baseline and cache-friendly conditions;
 - dynamic drift files are cleaned by reset;
 - validation catches at least one meaningful failure per implementation task;
-- logs can be consumed by `make-agents-cheaper eval` and `task-report`.
+- logs can be consumed by `agentcheaper eval` and `task-report`.

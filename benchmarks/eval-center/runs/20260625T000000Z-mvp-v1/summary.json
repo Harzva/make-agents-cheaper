@@ -1,0 +1,73 @@
+{
+  "schema": "harzva.agentcheaper.mvp_run_summary.v1",
+  "generatedAt": "2026-06-25T02:52:35+00:00",
+  "runId": "20260625T000000Z-mvp-v1",
+  "noModelReplay": true,
+  "matrix": {
+    "prefix-cache": "3 local replay cells from live provider accounting artifacts",
+    "code-retrieval": "3 CodeAtlas minirepo retrieval cells",
+    "compact-doc": "3 CheapDoc minidoc patch cells",
+    "code-repair": "2 local repair harness cells; no live model generation"
+  },
+  "cellCount": 11,
+  "lines": {
+    "prefix-cache": {
+      "tasks": 3,
+      "score": 75.49,
+      "passed": 3,
+      "total": 3
+    },
+    "code-retrieval": {
+      "tasks": 3,
+      "score": 72.04,
+      "passed": 3,
+      "total": 3
+    },
+    "compact-doc": {
+      "tasks": 3,
+      "score": 95.09,
+      "passed": 3,
+      "total": 3
+    },
+    "code-repair": {
+      "tasks": 2,
+      "score": 65.0,
+      "passed": 2,
+      "total": 2,
+      "status": "boundary",
+      "qualityGate": "2/2 local repair gates; 0/2 live model repairs",
+      "claimBoundary": "MVP evidence validates repair context and executable deterministic repair harness, but does not yet prove model-in-loop repair success.",
+      "metrics": {
+        "raw_local_repair_score": 83.74,
+        "score_cap": 65.0,
+        "cap_reason": "no live model-in-loop repair generation"
+      }
+    },
+    "agentic-cost": {
+      "tasks": 11,
+      "score": 72.0,
+      "passed": 11,
+      "total": 11,
+      "status": "boundary",
+      "qualityGate": "11/11 replay cells passed; 3/11 live provider accounting cells",
+      "claimBoundary": "MVP cost evidence combines live prefix-cache accounting with local token/cost proxies for retrieval, document compaction, and repair. It is evidence-bearing but not a full Ponytail-style live agentic cost run.",
+      "metrics": {
+        "live_baseline_cost_usd": 0.366976,
+        "live_candidate_cost_usd": 0.258237,
+        "live_baseline_uncached_input": 30082,
+        "live_candidate_uncached_input": 7817,
+        "live_cost_score": 71.05,
+        "live_uncached_score": 100.0,
+        "proxy_score": 77.38,
+        "quality_score": 100.0,
+        "score_cap": 72.0
+      }
+    }
+  },
+  "artifacts": [
+    "benchmarks/eval-center/runs/20260625T000000Z-mvp-v1/manifest.json",
+    "benchmarks/eval-center/runs/20260625T000000Z-mvp-v1/cells.jsonl",
+    "benchmarks/eval-center/runs/20260625T000000Z-mvp-v1/summary.json",
+    "benchmarks/eval-center/runs/20260625T000000Z-mvp-v1/claim-boundary.md"
+  ]
+}

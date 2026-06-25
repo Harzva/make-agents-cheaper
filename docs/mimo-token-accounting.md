@@ -23,7 +23,7 @@ MiMo is exposed as an API platform with both pay-as-you-go API usage and Token P
 
 | Usage mode | OpenAI-compatible base URL | Anthropic-compatible base URL | API key shape |
 | --- | --- | --- | --- |
-| Pay-as-you-go API | `https://api.xiaomimimo.com/v1` | `https://api.xiaomimimo.com/anthropic` | `sk-xxxxx` |
+| Pay-as-you-go API | `https://api.xiaomimimo.com/v1` | `https://api.xiaomimimo.com/anthropic` | `REDACTED_API_KEY` |
 | Token Plan | `https://token-plan-cn.xiaomimimo.com/v1` | `https://token-plan-cn.xiaomimimo.com/anthropic` | `tp-xxxxx` |
 
 The OpenAI-compatible chat examples use:

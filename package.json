@@ -1,0 +1,58 @@
+{
+  "name": "@harzva/agentcheaper",
+  "version": "0.1.0",
+  "description": "Make coding agents cheaper by improving prompt-cache reuse, compact context, and evidence-backed cost measurement.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "agentcheaper": "npm/agentcheaper.mjs"
+  },
+  "scripts": {
+    "build": "cargo build --release",
+    "test": "cargo test && python3 benchmarks/eval-center/scorers/selftest.py",
+    "scorecard": "python3 benchmarks/eval-center/scorers/scorecard.py --root . --out docs/evidence/agentcheaper-scorecard.json",
+    "postinstall": "node npm/postinstall.mjs"
+  },
+  "files": [
+    "Cargo.toml",
+    "Cargo.lock",
+    "src/",
+    "npm/",
+    "benchmarks/eval-center/",
+    "codeatlas-benchmarks/",
+    "cheapdoc/",
+    "docs/evidence/",
+    "docs/agent-install-prompts.md",
+    "fixtures/code-repair/",
+    "roadmap/analysis/*.json",
+    "roadmap/paper/*.json",
+    "integrations/codeatlas/",
+    "examples/",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Harzva/make-agents-cheaper.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Harzva/make-agents-cheaper/issues"
+  },
+  "homepage": "https://github.com/Harzva/make-agents-cheaper#readme",
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "agent",
+    "coding-agent",
+    "prompt-cache",
+    "token-cost",
+    "claude-code",
+    "codex",
+    "codeatlas",
+    "evals"
+  ]
+}

@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "codeatlas"
+version = "0.1.0"
+description = "Token-frugal code map and search utilities for agent workflows."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+dependencies = []
+[project.optional-dependencies]
+mcp = ["mcp>=1.20.0,<2"]
+
+[project.scripts]
+codeatlas = "codeatlas.cli:main"
+semble = "codeatlas.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["codeatlas*"]

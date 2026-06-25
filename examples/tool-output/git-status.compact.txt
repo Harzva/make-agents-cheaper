@@ -1,0 +1,5 @@
+git status: main dirty
+staged: 10 files (README, src/main.rs, docs/data, docs/figures, examples/tool-output)
+unstaged: references/claude-code-hooks-github-repos.md
+untracked: workspace file + references/rtk subtree
+action: commit release files; leave references/* out unless explicitly requested

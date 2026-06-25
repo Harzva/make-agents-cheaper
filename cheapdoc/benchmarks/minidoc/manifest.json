@@ -1,0 +1,38 @@
+{
+  "benchmark": "cheapdoc-minidoc-v0",
+  "description": "Small deterministic document fixtures for comparing raw HTML, Markdown, JSON AST, compact block views, and id-based patches.",
+  "fixtures": [
+    {
+      "id": "agent-cost-note",
+      "markdown": "fixtures/agent-cost-note.md",
+      "html": "fixtures/agent-cost-note.html",
+      "tasks": [
+        {
+          "id": "edit-b3",
+          "kind": "edit_paragraph",
+          "target_block": "b3",
+          "replacement": "Harness-side deterministic engines move structure parsing, retrieval, rendering, patching, and validation out of the model so the model handles only the semantic uncertainty."
+        },
+        {
+          "id": "invalid-missing-block",
+          "kind": "negative_invalid_patch",
+          "target_block": "b99",
+          "replacement": "This patch should fail because the block id does not exist."
+        }
+      ]
+    },
+    {
+      "id": "release-checklist",
+      "markdown": "fixtures/release-checklist.md",
+      "html": "fixtures/release-checklist.html",
+      "tasks": [
+        {
+          "id": "edit-b5",
+          "kind": "edit_paragraph",
+          "target_block": "b5",
+          "replacement": "The release package must include safe artifacts, reproducible commands, benchmark summaries, and a clear statement of which claims are measured versus planned."
+        }
+      ]
+    }
+  ]
+}

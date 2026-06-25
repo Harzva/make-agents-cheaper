@@ -1,6 +1,6 @@
 # Real Coding Ablation V1
 
-This suite is the first realistic coding-task dataset for `make-agents-cheaper`.
+This suite is the first realistic coding-task dataset for `agentcheaper`.
 
 It moves beyond exact-reply micro prompts. The goal is to test whether cache-friendly harness assembly still helps when the agent edits files, runs tests, and handles small implementation details.
 

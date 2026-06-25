@@ -1,0 +1,1086 @@
+{
+  "schema_version": 1,
+  "benchmark": "codeatlas-expanded-failure-taxonomy",
+  "summary": {
+    "total_entries": 28,
+    "by_label": {
+      "broad_context_recovers_missing_paths": 2,
+      "exact_grep_advantage": 2,
+      "lexical_baseline_cleaner_ranking": 13,
+      "lexical_baseline_higher_recall": 1,
+      "local_index_query_overhead": 19,
+      "missing_config_companion": 3,
+      "missing_implementation": 5,
+      "missing_test_companion": 4,
+      "over_retrieval": 18,
+      "patch_context_miss": 2,
+      "relation_quality_positive": 2,
+      "semantic_term_coverage_gap": 5,
+      "serialization_overhead_after_compaction": 24,
+      "under_retrieval": 12
+    },
+    "by_slice": {
+      "exact_symbol": {
+        "exact_grep_advantage": 2,
+        "lexical_baseline_cleaner_ranking": 3,
+        "local_index_query_overhead": 6,
+        "missing_implementation": 3,
+        "over_retrieval": 1,
+        "serialization_overhead_after_compaction": 2,
+        "under_retrieval": 3
+      },
+      "find_related": {
+        "lexical_baseline_cleaner_ranking": 2,
+        "lexical_baseline_higher_recall": 1,
+        "local_index_query_overhead": 6,
+        "missing_config_companion": 1,
+        "over_retrieval": 5,
+        "relation_quality_positive": 2,
+        "serialization_overhead_after_compaction": 7,
+        "under_retrieval": 1
+      },
+      "natural_language": {
+        "lexical_baseline_cleaner_ranking": 5,
+        "local_index_query_overhead": 7,
+        "missing_config_companion": 2,
+        "missing_implementation": 2,
+        "missing_test_companion": 2,
+        "over_retrieval": 9,
+        "semantic_term_coverage_gap": 5,
+        "serialization_overhead_after_compaction": 10,
+        "under_retrieval": 6
+      },
+      "patch_localization": {
+        "broad_context_recovers_missing_paths": 2,
+        "lexical_baseline_cleaner_ranking": 3,
+        "missing_test_companion": 2,
+        "over_retrieval": 3,
+        "patch_context_miss": 2,
+        "serialization_overhead_after_compaction": 5,
+        "under_retrieval": 2
+      }
+    },
+    "paper_decision": "CodeAtlas remains boundary-only for cost/latency; relation-aware find-related is a retrieval-quality positive signal."
+  },
+  "entries": [
+    {
+      "slice": "exact_symbol",
+      "repo": "toy-agent",
+      "task_id": "q01-route-task",
+      "category": "codemap",
+      "relation_type": "",
+      "candidate": "codeatlas",
+      "primary_baseline": "rg_read",
+      "expected_paths": [
+        "src/toy_agent/router.py"
+      ],
+      "candidate_overlap": [
+        "src/toy_agent/router.py"
+      ],
+      "primary_overlap": [
+        "src/toy_agent/router.py"
+      ],
+      "missing_paths": [],
+      "candidate_precision_at_k": 0.5,
+      "candidate_recall_at_k": 1.0,
+      "primary_precision_at_k": 0.3333333333333333,
+      "primary_recall_at_k": 1.0,
+      "candidate_compact_tokens": 153,
+      "primary_tokens": 167,
+      "candidate_compact_elapsed_ms": 133,
+      "primary_elapsed_ms": 14,
+      "labels": [
+        "local_index_query_overhead"
+      ],
+      "primary_label": "local_index_query_overhead"
+    },
+    {
+      "slice": "exact_symbol",
+      "repo": "toy-agent",
+      "task_id": "q02-validate-patch",
+      "category": "codemap",
+      "relation_type": "",
+      "candidate": "codeatlas",
+      "primary_baseline": "rg_read",
+      "expected_paths": [
+        "src/toy_agent/patching.py",
+        "tests/test_patching.py"
+      ],
+      "candidate_overlap": [
+        "tests/test_patching.py"
+      ],
+      "primary_overlap": [
+        "src/toy_agent/patching.py",
+        "tests/test_patching.py"
+      ],
+      "missing_paths": [
+        "src/toy_agent/patching.py"
+      ],
+      "candidate_precision_at_k": 0.5,
+      "candidate_recall_at_k": 0.5,
+      "primary_precision_at_k": 0.6666666666666666,
+      "primary_recall_at_k": 1.0,
+      "candidate_compact_tokens": 157,
+      "primary_tokens": 168,
+      "candidate_compact_elapsed_ms": 142,
+      "primary_elapsed_ms": 14,
+      "labels": [
+        "under_retrieval",
+        "missing_implementation",
+        "exact_grep_advantage",
+        "lexical_baseline_cleaner_ranking",
+        "local_index_query_overhead"
+      ],
+      "primary_label": "under_retrieval"
+    },
+    {
+      "slice": "exact_symbol",
+      "repo": "toy-agent",
+      "task_id": "q03-render-report",
+      "category": "codemap",
+      "relation_type": "",
+      "candidate": "codeatlas",
+      "primary_baseline": "rg_read",
+      "expected_paths": [
+        "src/toy_agent/reporting.py"
+      ],
+      "candidate_overlap": [],
+      "primary_overlap": [
+        "src/toy_agent/reporting.py"
+      ],
+      "missing_paths": [
+        "src/toy_agent/reporting.py"
+      ],
+      "candidate_precision_at_k": 0.0,
+      "candidate_recall_at_k": 0.0,
+      "primary_precision_at_k": 0.3333333333333333,
+      "primary_recall_at_k": 1.0,
+      "candidate_compact_tokens": 78,
+      "primary_tokens": 172,
+      "candidate_compact_elapsed_ms": 149,
+      "primary_elapsed_ms": 14,
+      "labels": [
+        "under_retrieval",
+        "missing_implementation",
+        "over_retrieval",
+        "exact_grep_advantage",
+        "lexical_baseline_cleaner_ranking",
+        "local_index_query_overhead"
+      ],
+      "primary_label": "under_retrieval"
+    },
+    {
+      "slice": "exact_symbol",
+      "repo": "toy-agent",
+      "task_id": "q04-cache-mode-config",
+      "category": "coderesearch",
+      "relation_type": "",
+      "candidate": "codeatlas",
+      "primary_baseline": "rg_read",
+      "expected_paths": [
+        "config/agent.json",
+        "src/toy_agent/router.py"
+      ],
+      "candidate_overlap": [
+        "config/agent.json",
+        "src/toy_agent/router.py"
+      ],
+      "primary_overlap": [
+        "config/agent.json",
+        "src/toy_agent/router.py"
+      ],
+      "missing_paths": [],
+      "candidate_precision_at_k": 1.0,
+      "candidate_recall_at_k": 1.0,
+      "primary_precision_at_k": 1.0,
+      "primary_recall_at_k": 1.0,
+      "candidate_compact_tokens": 144,
+      "primary_tokens": 124,
+      "candidate_compact_elapsed_ms": 127,
+      "primary_elapsed_ms": 13,
+      "labels": [
+        "serialization_overhead_after_compaction",
+        "local_index_query_overhead"
+      ],
+      "primary_label": "serialization_overhead_after_compaction"
+    },
+    {
+      "slice": "exact_symbol",
+      "repo": "toy-agent",
+      "task_id": "q05-deterministic-offloading-docs",
+      "category": "coderesearch",
+      "relation_type": "",
+      "candidate": "codeatlas",
+      "primary_baseline": "rg_read",
+      "expected_paths": [
+        "docs/architecture.md"
+      ],
+      "candidate_overlap": [
+        "docs/architecture.md"
+      ],
+      "primary_overlap": [
+        "docs/architecture.md"
+      ],
+      "missing_paths": [],
+      "candidate_precision_at_k": 0.5,
+      "candidate_recall_at_k": 1.0,
+      "primary_precision_at_k": 1.0,
+      "primary_recall_at_k": 1.0,
+      "candidate_compact_tokens": 139,
+      "primary_tokens": 50,
+      "candidate_compact_elapsed_ms": 140,
+      "primary_elapsed_ms": 15,
+      "labels": [
+        "lexical_baseline_cleaner_ranking",
+        "serialization_overhead_after_compaction",
+        "local_index_query_overhead"
+      ],
+      "primary_label": "lexical_baseline_cleaner_ranking"
+    },
+    {
+      "slice": "exact_symbol",
+      "repo": "toy-agent",
+      "task_id": "q06-missing-symbol-negative",
+      "category": "codemap",
+      "relation_type": "",
+      "candidate": "codeatlas",
+      "primary_baseline": "rg_read",
+      "expected_paths": [
+        "src/toy_agent/router.py"
+      ],
+      "candidate_overlap": [],
+      "primary_overlap": [],
+      "missing_paths": [
+        "src/toy_agent/router.py"
+      ],
+      "candidate_precision_at_k": 0.0,
+      "candidate_recall_at_k": 0.0,
+      "primary_precision_at_k": 0.0,
+      "primary_recall_at_k": 0.0,
+      "candidate_compact_tokens": 1,
+      "primary_tokens": 0,
+      "candidate_compact_elapsed_ms": 142,
+      "primary_elapsed_ms": 14,
+      "labels": [
+        "under_retrieval",
+        "missing_implementation",
+        "local_index_query_overhead"
+      ],
+      "primary_label": "under_retrieval"
+    },
+    {
+      "slice": "natural_language",
+      "repo": "toy-agent",
+      "task_id": "nl01-harness-routing-decision",
+      "category": "natural_language",
+      "relation_type": "",
+      "candidate": "codeatlas",
+      "primary_baseline": "rg_terms",
+      "expected_paths": [
+        "src/toy_agent/router.py"
+      ],
+      "candidate_overlap": [
+        "src/toy_agent/router.py"
+      ],
+      "primary_overlap": [
+        "src/toy_agent/router.py"
+      ],
+      "missing_paths": [],
+      "candidate_precision_at_k": 0.3333333333333333,
+      "candidate_recall_at_k": 1.0,
+      "primary_precision_at_k": 0.3333333333333333,
+      "primary_recall_at_k": 1.0,
+      "candidate_compact_tokens": 196,
+      "primary_tokens": 98,
+      "candidate_compact_elapsed_ms": 141,
+      "primary_elapsed_ms": 88,
+      "labels": [
+        "over_retrieval",
+        "serialization_overhead_after_compaction",
+        "local_index_query_overhead"
+      ],
+      "primary_label": "over_retrieval"
+    },
+    {
+      "slice": "natural_language",
+      "repo": "toy-agent",
+      "task_id": "nl02-document-edit-validation",
+      "category": "natural_language",
+      "relation_type": "",
+      "candidate": "codeatlas",
+      "primary_baseline": "rg_terms",
+      "expected_paths": [
+        "src/toy_agent/patching.py",
+        "tests/test_patching.py"
+      ],
+      "candidate_overlap": [
+        "tests/test_patching.py"
+      ],
+      "primary_overlap": [
+        "src/toy_agent/patching.py",
+        "tests/test_patching.py"
+      ],
+      "missing_paths": [
+        "src/toy_agent/patching.py"
+      ],
+      "candidate_precision_at_k": 0.5,
+      "candidate_recall_at_k": 0.5,
+      "primary_precision_at_k": 1.0,
+      "primary_recall_at_k": 1.0,
+      "candidate_compact_tokens": 157,
+      "primary_tokens": 79,
+      "candidate_compact_elapsed_ms": 139,
+      "primary_elapsed_ms": 126,
+      "labels": [
+        "under_retrieval",
+        "missing_implementation",
+        "semantic_term_coverage_gap",
+        "lexical_baseline_cleaner_ranking",
+        "serialization_overhead_after_compaction",
+        "local_index_query_overhead"
+      ],
+      "primary_label": "under_retrieval"
+    },
+    {
+      "slice": "natural_language",
+      "repo": "toy-agent",
+      "task_id": "nl03-markdown-metrics-table",
+      "category": "natural_language",
+      "relation_type": "",
+      "candidate": "codeatlas",
+      "primary_baseline": "rg_terms",
+      "expected_paths": [
+        "src/toy_agent/reporting.py"
+      ],
+      "candidate_overlap": [
+        "src/toy_agent/reporting.py"
+      ],
+      "primary_overlap": [
+        "src/toy_agent/reporting.py"
+      ],
+      "missing_paths": [],
+      "candidate_precision_at_k": 0.3333333333333333,
+      "candidate_recall_at_k": 1.0,
+      "primary_precision_at_k": 0.3333333333333333,
+      "primary_recall_at_k": 1.0,
+      "candidate_compact_tokens": 214,
+      "primary_tokens": 61,
+      "candidate_compact_elapsed_ms": 133,
+      "primary_elapsed_ms": 115,
+      "labels": [
+        "over_retrieval",
+        "serialization_overhead_after_compaction",
+        "local_index_query_overhead"
+      ],
+      "primary_label": "over_retrieval"
+    },
+    {
+      "slice": "natural_language",
+      "repo": "toy-agent",
+      "task_id": "nl04-preserve-negative-cases",
+      "category": "natural_language",
+      "relation_type": "",
+      "candidate": "codeatlas",
+      "primary_baseline": "rg_terms",
+      "expected_paths": [
+        "src/toy_agent/reporting.py"
+      ],
+      "candidate_overlap": [
+        "src/toy_agent/reporting.py"
+      ],
+      "primary_overlap": [
+        "src/toy_agent/reporting.py"
+      ],
+      "missing_paths": [],
+      "candidate_precision_at_k": 0.3333333333333333,
+      "candidate_recall_at_k": 1.0,
+      "primary_precision_at_k": 0.3333333333333333,
+      "primary_recall_at_k": 1.0,
+      "candidate_compact_tokens": 233,
+      "primary_tokens": 61,
+      "candidate_compact_elapsed_ms": 142,
+      "primary_elapsed_ms": 124,
+      "labels": [
+        "over_retrieval",
+        "serialization_overhead_after_compaction",
+        "local_index_query_overhead"
+      ],
+      "primary_label": "over_retrieval"
+    },
+    {
+      "slice": "natural_language",
+      "repo": "toy-agent",
+      "task_id": "nl05-stable-prefix-setting",
+      "category": "natural_language",
+      "relation_type": "",
+      "candidate": "codeatlas",
+      "primary_baseline": "rg_terms",
+      "expected_paths": [
+        "config/agent.json",
+        "src/toy_agent/router.py"
+      ],
+      "candidate_overlap": [
+        "config/agent.json"
+      ],
+      "primary_overlap": [
+        "config/agent.json",
+        "src/toy_agent/router.py"
+      ],
+      "missing_paths": [
+        "src/toy_agent/router.py"
+      ],
+      "candidate_precision_at_k": 0.3333333333333333,
+      "candidate_recall_at_k": 0.5,
+      "primary_precision_at_k": 0.6666666666666666,
+      "primary_recall_at_k": 1.0,
+      "candidate_compact_tokens": 187,
+      "primary_tokens": 175,
+      "candidate_compact_elapsed_ms": 139,
+      "primary_elapsed_ms": 75,
+      "labels": [
+        "under_retrieval",
+        "missing_implementation",
+        "over_retrieval",
+        "semantic_term_coverage_gap",
+        "lexical_baseline_cleaner_ranking",
+        "serialization_overhead_after_compaction",
+        "local_index_query_overhead"
+      ],
+      "primary_label": "under_retrieval"
+    },
+    {
+      "slice": "natural_language",
+      "repo": "toy-agent",
+      "task_id": "nl06-compact-semantic-view",
+      "category": "natural_language",
+      "relation_type": "",
+      "candidate": "codeatlas",
+      "primary_baseline": "rg_terms",
+      "expected_paths": [
+        "docs/architecture.md"
+      ],
+      "candidate_overlap": [
+        "docs/architecture.md"
+      ],
+      "primary_overlap": [
+        "docs/architecture.md"
+      ],
+      "missing_paths": [],
+      "candidate_precision_at_k": 0.3333333333333333,
+      "candidate_recall_at_k": 1.0,
+      "primary_precision_at_k": 0.3333333333333333,
+      "primary_recall_at_k": 1.0,
+      "candidate_compact_tokens": 196,
+      "primary_tokens": 169,
+      "candidate_compact_elapsed_ms": 130,
+      "primary_elapsed_ms": 88,
+      "labels": [
+        "over_retrieval",
+        "serialization_overhead_after_compaction",
+        "local_index_query_overhead"
+      ],
+      "primary_label": "over_retrieval"
+    },
+    {
+      "slice": "natural_language",
+      "repo": "workflow-kit",
+      "task_id": "nl07-local-validation-routing",
+      "category": "natural_language",
+      "relation_type": "",
+      "candidate": "codeatlas",
+      "primary_baseline": "rg_terms",
+      "expected_paths": [
+        "config/policy.toml",
+        "src/workflow_kit/planner.py"
+      ],
+      "candidate_overlap": [
+        "src/workflow_kit/planner.py"
+      ],
+      "primary_overlap": [
+        "src/workflow_kit/planner.py"
+      ],
+      "missing_paths": [
+        "config/policy.toml"
+      ],
+      "candidate_precision_at_k": 0.3333333333333333,
+      "candidate_recall_at_k": 0.5,
+      "primary_precision_at_k": 0.3333333333333333,
+      "primary_recall_at_k": 0.5,
+      "candidate_compact_tokens": 201,
+      "primary_tokens": 125,
+      "candidate_compact_elapsed_ms": 145,
+      "primary_elapsed_ms": 156,
+      "labels": [
+        "under_retrieval",
+        "missing_config_companion",
+        "over_retrieval",
+        "serialization_overhead_after_compaction"
+      ],
+      "primary_label": "under_retrieval"
+    },
+    {
+      "slice": "natural_language",
+      "repo": "workflow-kit",
+      "task_id": "nl08-prefix-window-accounting",
+      "category": "natural_language",
+      "relation_type": "",
+      "candidate": "codeatlas",
+      "primary_baseline": "rg_terms",
+      "expected_paths": [
+        "config/policy.toml",
+        "src/workflow_kit/cache.py"
+      ],
+      "candidate_overlap": [
+        "src/workflow_kit/cache.py"
+      ],
+      "primary_overlap": [
+        "config/policy.toml",
+        "src/workflow_kit/cache.py"
+      ],
+      "missing_paths": [
+        "config/policy.toml"
+      ],
+      "candidate_precision_at_k": 0.3333333333333333,
+      "candidate_recall_at_k": 0.5,
+      "primary_precision_at_k": 0.6666666666666666,
+      "primary_recall_at_k": 1.0,
+      "candidate_compact_tokens": 207,
+      "primary_tokens": 127,
+      "candidate_compact_elapsed_ms": 141,
+      "primary_elapsed_ms": 164,
+      "labels": [
+        "under_retrieval",
+        "missing_config_companion",
+        "over_retrieval",
+        "semantic_term_coverage_gap",
+        "lexical_baseline_cleaner_ranking",
+        "serialization_overhead_after_compaction"
+      ],
+      "primary_label": "under_retrieval"
+    },
+    {
+      "slice": "natural_language",
+      "repo": "workflow-kit",
+      "task_id": "nl09-block-replacement-window",
+      "category": "natural_language",
+      "relation_type": "",
+      "candidate": "codeatlas",
+      "primary_baseline": "rg_terms",
+      "expected_paths": [
+        "src/workflow_kit/documents.py",
+        "tests/test_documents.py"
+      ],
+      "candidate_overlap": [
+        "src/workflow_kit/documents.py"
+      ],
+      "primary_overlap": [
+        "src/workflow_kit/documents.py",
+        "tests/test_documents.py"
+      ],
+      "missing_paths": [
+        "tests/test_documents.py"
+      ],
+      "candidate_precision_at_k": 0.3333333333333333,
+      "candidate_recall_at_k": 0.5,
+      "primary_precision_at_k": 0.6666666666666666,
+      "primary_recall_at_k": 1.0,
+      "candidate_compact_tokens": 201,
+      "primary_tokens": 115,
+      "candidate_compact_elapsed_ms": 141,
+      "primary_elapsed_ms": 130,
+      "labels": [
+        "under_retrieval",
+        "missing_test_companion",
+        "over_retrieval",
+        "semantic_term_coverage_gap",
+        "lexical_baseline_cleaner_ranking",
+        "serialization_overhead_after_compaction",
+        "local_index_query_overhead"
+      ],
+      "primary_label": "under_retrieval"
+    },
+    {
+      "slice": "natural_language",
+      "repo": "workflow-kit",
+      "task_id": "nl10-failure-category-jsonl",
+      "category": "natural_language",
+      "relation_type": "",
+      "candidate": "codeatlas",
+      "primary_baseline": "rg_terms",
+      "expected_paths": [
+        "src/workflow_kit/metrics.py",
+        "tests/test_metrics.py"
+      ],
+      "candidate_overlap": [
+        "src/workflow_kit/metrics.py"
+      ],
+      "primary_overlap": [
+        "src/workflow_kit/metrics.py",
+        "tests/test_metrics.py"
+      ],
+      "missing_paths": [
+        "tests/test_metrics.py"
+      ],
+      "candidate_precision_at_k": 0.3333333333333333,
+      "candidate_recall_at_k": 0.5,
+      "primary_precision_at_k": 0.6666666666666666,
+      "primary_recall_at_k": 1.0,
+      "candidate_compact_tokens": 217,
+      "primary_tokens": 98,
+      "candidate_compact_elapsed_ms": 137,
+      "primary_elapsed_ms": 164,
+      "labels": [
+        "under_retrieval",
+        "missing_test_companion",
+        "over_retrieval",
+        "semantic_term_coverage_gap",
+        "lexical_baseline_cleaner_ranking",
+        "serialization_overhead_after_compaction"
+      ],
+      "primary_label": "under_retrieval"
+    },
+    {
+      "slice": "find_related",
+      "repo": "toy-agent",
+      "task_id": "rel01-patch-validation-tests",
+      "category": "find_related",
+      "relation_type": "test_companion",
+      "candidate": "codeatlas_related",
+      "primary_baseline": "rg_terms",
+      "expected_paths": [
+        "tests/test_patching.py"
+      ],
+      "candidate_overlap": [
+        "tests/test_patching.py"
+      ],
+      "primary_overlap": [
+        "tests/test_patching.py"
+      ],
+      "missing_paths": [],
+      "candidate_precision_at_k": 0.2,
+      "candidate_recall_at_k": 1.0,
+      "primary_precision_at_k": 0.2,
+      "primary_recall_at_k": 1.0,
+      "candidate_compact_tokens": 350,
+      "primary_tokens": 198,
+      "candidate_compact_elapsed_ms": 136,
+      "primary_elapsed_ms": 76,
+      "labels": [
+        "over_retrieval",
+        "serialization_overhead_after_compaction",
+        "local_index_query_overhead"
+      ],
+      "primary_label": "over_retrieval"
+    },
+    {
+      "slice": "find_related",
+      "repo": "toy-agent",
+      "task_id": "rel02-router-config-docs",
+      "category": "find_related",
+      "relation_type": "config_and_docs",
+      "candidate": "codeatlas_related",
+      "primary_baseline": "rg_terms",
+      "expected_paths": [
+        "config/agent.json",
+        "docs/architecture.md"
+      ],
+      "candidate_overlap": [
+        "config/agent.json",
+        "docs/architecture.md"
+      ],
+      "primary_overlap": [
+        "config/agent.json",
+        "docs/architecture.md"
+      ],
+      "missing_paths": [],
+      "candidate_precision_at_k": 0.4,
+      "candidate_recall_at_k": 1.0,
+      "primary_precision_at_k": 0.5,
+      "primary_recall_at_k": 1.0,
+      "candidate_compact_tokens": 341,
+      "primary_tokens": 117,
+      "candidate_compact_elapsed_ms": 133,
+      "primary_elapsed_ms": 99,
+      "labels": [
+        "over_retrieval",
+        "lexical_baseline_cleaner_ranking",
+        "serialization_overhead_after_compaction",
+        "local_index_query_overhead"
+      ],
+      "primary_label": "over_retrieval"
+    },
+    {
+      "slice": "find_related",
+      "repo": "toy-agent",
+      "task_id": "rel03-reporting-architecture",
+      "category": "find_related",
+      "relation_type": "doc_companion",
+      "candidate": "codeatlas_related",
+      "primary_baseline": "rg_terms",
+      "expected_paths": [
+        "docs/architecture.md"
+      ],
+      "candidate_overlap": [
+        "docs/architecture.md"
+      ],
+      "primary_overlap": [
+        "docs/architecture.md"
+      ],
+      "missing_paths": [],
+      "candidate_precision_at_k": 0.2,
+      "candidate_recall_at_k": 1.0,
+      "primary_precision_at_k": 0.2,
+      "primary_recall_at_k": 1.0,
+      "candidate_compact_tokens": 355,
+      "primary_tokens": 158,
+      "candidate_compact_elapsed_ms": 136,
+      "primary_elapsed_ms": 90,
+      "labels": [
+        "over_retrieval",
+        "serialization_overhead_after_compaction",
+        "local_index_query_overhead"
+      ],
+      "primary_label": "over_retrieval"
+    },
+    {
+      "slice": "find_related",
+      "repo": "toy-agent",
+      "task_id": "rel04-init-export-implementations",
+      "category": "find_related",
+      "relation_type": "export_to_implementation",
+      "candidate": "codeatlas_related",
+      "primary_baseline": "rg_terms",
+      "expected_paths": [
+        "src/toy_agent/patching.py",
+        "src/toy_agent/reporting.py",
+        "src/toy_agent/router.py"
+      ],
+      "candidate_overlap": [
+        "src/toy_agent/patching.py",
+        "src/toy_agent/reporting.py",
+        "src/toy_agent/router.py"
+      ],
+      "primary_overlap": [
+        "src/toy_agent/reporting.py",
+        "src/toy_agent/router.py"
+      ],
+      "missing_paths": [],
+      "candidate_precision_at_k": 0.6,
+      "candidate_recall_at_k": 1.0,
+      "primary_precision_at_k": 0.4,
+      "primary_recall_at_k": 0.6666666666666666,
+      "candidate_compact_tokens": 370,
+      "primary_tokens": 149,
+      "candidate_compact_elapsed_ms": 134,
+      "primary_elapsed_ms": 156,
+      "labels": [
+        "serialization_overhead_after_compaction",
+        "relation_quality_positive"
+      ],
+      "primary_label": "serialization_overhead_after_compaction"
+    },
+    {
+      "slice": "find_related",
+      "repo": "workflow-kit",
+      "task_id": "rel05-planner-tests-policy",
+      "category": "find_related",
+      "relation_type": "test_and_config_companion",
+      "candidate": "codeatlas_related",
+      "primary_baseline": "rg_terms",
+      "expected_paths": [
+        "config/policy.toml",
+        "tests/test_planner.py"
+      ],
+      "candidate_overlap": [
+        "tests/test_planner.py"
+      ],
+      "primary_overlap": [
+        "config/policy.toml",
+        "tests/test_planner.py"
+      ],
+      "missing_paths": [
+        "config/policy.toml"
+      ],
+      "candidate_precision_at_k": 0.2,
+      "candidate_recall_at_k": 0.5,
+      "primary_precision_at_k": 0.4,
+      "primary_recall_at_k": 1.0,
+      "candidate_compact_tokens": 339,
+      "primary_tokens": 205,
+      "candidate_compact_elapsed_ms": 139,
+      "primary_elapsed_ms": 110,
+      "labels": [
+        "under_retrieval",
+        "missing_config_companion",
+        "over_retrieval",
+        "lexical_baseline_higher_recall",
+        "lexical_baseline_cleaner_ranking",
+        "serialization_overhead_after_compaction",
+        "local_index_query_overhead"
+      ],
+      "primary_label": "under_retrieval"
+    },
+    {
+      "slice": "find_related",
+      "repo": "workflow-kit",
+      "task_id": "rel06-documents-tests-docs",
+      "category": "find_related",
+      "relation_type": "test_and_doc_companion",
+      "candidate": "codeatlas_related",
+      "primary_baseline": "rg_terms",
+      "expected_paths": [
+        "docs/operations.md",
+        "tests/test_documents.py"
+      ],
+      "candidate_overlap": [
+        "docs/operations.md",
+        "tests/test_documents.py"
+      ],
+      "primary_overlap": [
+        "docs/operations.md",
+        "tests/test_documents.py"
+      ],
+      "missing_paths": [],
+      "candidate_precision_at_k": 0.4,
+      "candidate_recall_at_k": 1.0,
+      "primary_precision_at_k": 0.4,
+      "primary_recall_at_k": 1.0,
+      "candidate_compact_tokens": 334,
+      "primary_tokens": 160,
+      "candidate_compact_elapsed_ms": 138,
+      "primary_elapsed_ms": 136,
+      "labels": [
+        "over_retrieval",
+        "serialization_overhead_after_compaction",
+        "local_index_query_overhead"
+      ],
+      "primary_label": "over_retrieval"
+    },
+    {
+      "slice": "find_related",
+      "repo": "workflow-kit",
+      "task_id": "rel07-init-export-implementations",
+      "category": "find_related",
+      "relation_type": "export_to_implementation",
+      "candidate": "codeatlas_related",
+      "primary_baseline": "rg_terms",
+      "expected_paths": [
+        "src/workflow_kit/cache.py",
+        "src/workflow_kit/documents.py",
+        "src/workflow_kit/metrics.py",
+        "src/workflow_kit/planner.py"
+      ],
+      "candidate_overlap": [
+        "src/workflow_kit/cache.py",
+        "src/workflow_kit/documents.py",
+        "src/workflow_kit/metrics.py",
+        "src/workflow_kit/planner.py"
+      ],
+      "primary_overlap": [],
+      "missing_paths": [],
+      "candidate_precision_at_k": 0.8,
+      "candidate_recall_at_k": 1.0,
+      "primary_precision_at_k": 0.0,
+      "primary_recall_at_k": 0.0,
+      "candidate_compact_tokens": 377,
+      "primary_tokens": 180,
+      "candidate_compact_elapsed_ms": 141,
+      "primary_elapsed_ms": 103,
+      "labels": [
+        "serialization_overhead_after_compaction",
+        "local_index_query_overhead",
+        "relation_quality_positive"
+      ],
+      "primary_label": "serialization_overhead_after_compaction"
+    },
+    {
+      "slice": "patch_localization",
+      "repo": "toy-agent",
+      "task_id": "patch01-unknown-block-validation",
+      "category": "patch_localization",
+      "relation_type": "",
+      "candidate": "codeatlas",
+      "primary_baseline": "rg_terms",
+      "expected_paths": [
+        "src/toy_agent/patching.py",
+        "tests/test_patching.py"
+      ],
+      "candidate_overlap": [
+        "src/toy_agent/patching.py",
+        "tests/test_patching.py"
+      ],
+      "primary_overlap": [
+        "src/toy_agent/patching.py",
+        "tests/test_patching.py"
+      ],
+      "missing_paths": [],
+      "candidate_precision_at_k": 0.5,
+      "candidate_recall_at_k": 1.0,
+      "primary_precision_at_k": 1.0,
+      "primary_recall_at_k": 1.0,
+      "candidate_compact_tokens": 280,
+      "primary_tokens": 79,
+      "candidate_compact_elapsed_ms": 141,
+      "primary_elapsed_ms": 154,
+      "labels": [
+        "lexical_baseline_cleaner_ranking",
+        "serialization_overhead_after_compaction"
+      ],
+      "primary_label": "lexical_baseline_cleaner_ranking"
+    },
+    {
+      "slice": "patch_localization",
+      "repo": "toy-agent",
+      "task_id": "patch02-cache-mode-routing",
+      "category": "patch_localization",
+      "relation_type": "",
+      "candidate": "codeatlas",
+      "primary_baseline": "rg_terms",
+      "expected_paths": [
+        "config/agent.json",
+        "src/toy_agent/router.py"
+      ],
+      "candidate_overlap": [
+        "config/agent.json",
+        "src/toy_agent/router.py"
+      ],
+      "primary_overlap": [
+        "config/agent.json",
+        "src/toy_agent/router.py"
+      ],
+      "missing_paths": [],
+      "candidate_precision_at_k": 0.4,
+      "candidate_recall_at_k": 1.0,
+      "primary_precision_at_k": 0.4,
+      "primary_recall_at_k": 1.0,
+      "candidate_compact_tokens": 342,
+      "primary_tokens": 183,
+      "candidate_compact_elapsed_ms": 141,
+      "primary_elapsed_ms": 182,
+      "labels": [
+        "over_retrieval",
+        "serialization_overhead_after_compaction"
+      ],
+      "primary_label": "over_retrieval"
+    },
+    {
+      "slice": "patch_localization",
+      "repo": "workflow-kit",
+      "task_id": "patch03-local-validation-lane",
+      "category": "patch_localization",
+      "relation_type": "",
+      "candidate": "codeatlas",
+      "primary_baseline": "rg_terms",
+      "expected_paths": [
+        "config/policy.toml",
+        "src/workflow_kit/planner.py",
+        "tests/test_planner.py"
+      ],
+      "candidate_overlap": [
+        "config/policy.toml",
+        "src/workflow_kit/planner.py",
+        "tests/test_planner.py"
+      ],
+      "primary_overlap": [
+        "config/policy.toml",
+        "src/workflow_kit/planner.py",
+        "tests/test_planner.py"
+      ],
+      "missing_paths": [],
+      "candidate_precision_at_k": 0.6,
+      "candidate_recall_at_k": 1.0,
+      "primary_precision_at_k": 0.6,
+      "primary_recall_at_k": 1.0,
+      "candidate_compact_tokens": 346,
+      "primary_tokens": 178,
+      "candidate_compact_elapsed_ms": 140,
+      "primary_elapsed_ms": 151,
+      "labels": [
+        "serialization_overhead_after_compaction"
+      ],
+      "primary_label": "serialization_overhead_after_compaction"
+    },
+    {
+      "slice": "patch_localization",
+      "repo": "workflow-kit",
+      "task_id": "patch04-jsonl-failure-category",
+      "category": "patch_localization",
+      "relation_type": "",
+      "candidate": "codeatlas",
+      "primary_baseline": "rg_terms",
+      "expected_paths": [
+        "src/workflow_kit/metrics.py",
+        "tests/test_metrics.py"
+      ],
+      "candidate_overlap": [
+        "src/workflow_kit/metrics.py"
+      ],
+      "primary_overlap": [
+        "src/workflow_kit/metrics.py",
+        "tests/test_metrics.py"
+      ],
+      "missing_paths": [
+        "tests/test_metrics.py"
+      ],
+      "candidate_precision_at_k": 0.2,
+      "candidate_recall_at_k": 0.5,
+      "primary_precision_at_k": 0.4,
+      "primary_recall_at_k": 1.0,
+      "candidate_compact_tokens": 345,
+      "primary_tokens": 187,
+      "candidate_compact_elapsed_ms": 141,
+      "primary_elapsed_ms": 155,
+      "labels": [
+        "under_retrieval",
+        "missing_test_companion",
+        "over_retrieval",
+        "patch_context_miss",
+        "lexical_baseline_cleaner_ranking",
+        "serialization_overhead_after_compaction",
+        "broad_context_recovers_missing_paths"
+      ],
+      "primary_label": "under_retrieval"
+    },
+    {
+      "slice": "patch_localization",
+      "repo": "workflow-kit",
+      "task_id": "patch05-document-block-guard",
+      "category": "patch_localization",
+      "relation_type": "",
+      "candidate": "codeatlas",
+      "primary_baseline": "rg_terms",
+      "expected_paths": [
+        "src/workflow_kit/documents.py",
+        "tests/test_documents.py"
+      ],
+      "candidate_overlap": [
+        "src/workflow_kit/documents.py"
+      ],
+      "primary_overlap": [
+        "src/workflow_kit/documents.py",
+        "tests/test_documents.py"
+      ],
+      "missing_paths": [
+        "tests/test_documents.py"
+      ],
+      "candidate_precision_at_k": 0.25,
+      "candidate_recall_at_k": 0.5,
+      "primary_precision_at_k": 0.4,
+      "primary_recall_at_k": 1.0,
+      "candidate_compact_tokens": 289,
+      "primary_tokens": 159,
+      "candidate_compact_elapsed_ms": 141,
+      "primary_elapsed_ms": 165,
+      "labels": [
+        "under_retrieval",
+        "missing_test_companion",
+        "over_retrieval",
+        "patch_context_miss",
+        "lexical_baseline_cleaner_ranking",
+        "serialization_overhead_after_compaction",
+        "broad_context_recovers_missing_paths"
+      ],
+      "primary_label": "under_retrieval"
+    }
+  ]
+}

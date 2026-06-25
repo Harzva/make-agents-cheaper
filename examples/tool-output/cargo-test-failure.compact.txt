@@ -1,0 +1,5 @@
+cargo test: FAIL
+passed: 14, failed: 1
+failed test: tests::computes_tool_output_reduction
+panic: src/main.rs:4584 assertion savings ~= 75.0
+rerun: cargo test computes_tool_output_reduction

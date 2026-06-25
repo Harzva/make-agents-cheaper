@@ -1,0 +1,3 @@
+rg "fn " src/main.rs: 32 matches in 1 file
+clusters: cli parsing, reports, trace import, evidence diff
+likely next files: src/main.rs tests around parse_args and new command

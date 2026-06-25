@@ -1,0 +1,244 @@
+{
+  "schema": "harzva.agentcheaper.scorecard.v1",
+  "generatedAt": "2026-06-25T02:52:35+00:00",
+  "project": "AgentCheaper",
+  "benchmark": "AgentCheaper Eval Center v1",
+  "overallScore": 72.55,
+  "claimStatus": "boundary",
+  "paper": {
+    "pdf": "paper/main.pdf",
+    "claimCompliance": "roadmap/paper/paper-claim-compliance.json"
+  },
+  "lines": [
+    {
+      "id": "prefix-cache",
+      "name": "Prefix Cache",
+      "score": 85.36,
+      "status": "supported_narrowly",
+      "tasks": 3,
+      "qualityGate": "3/3 vs 3/3",
+      "primaryMetric": "uncached_input_ratio",
+      "baseline": 30082,
+      "candidate": 7817,
+      "artifacts": [
+        "docs/data/v2-prefix-fixed-diagnostic-summary.csv",
+        "examples/v2-fixed-diagnostic-baseline.jsonl",
+        "examples/v2-fixed-diagnostic-cache-friendly.jsonl",
+        "docs/data/v2-direct-json-pilot-summary.csv",
+        "docs/data/prefix-toy-benchmark-summary.csv",
+        "docs/data/tool-output-toy-benchmark-summary.csv"
+      ],
+      "claimBoundary": "This report documents the claim boundary for the prefix-cache evidence line based on the fixed V2 dynamic-drift diagnostic. It closes the documentation gap for what can and cannot be claimed, but does not close the full-matrix expansion itself. The paper should use narrow wording tied to the specific diagnostic artifacts.",
+      "metrics": {
+        "uncached_ratio": 0.25985639252709264,
+        "cost_ratio": 0.7036890695849319,
+        "total_latency_ratio": 0.8970801767676767,
+        "cache_hit_pct_baseline": 91.66,
+        "cache_hit_pct_candidate": 97.67
+      },
+      "gates": {
+        "cache_accounting_observable": true,
+        "validation_passed": "3/3 vs 3/3",
+        "task_success": "3/3 vs 3/3"
+      }
+    },
+    {
+      "id": "codeatlas-retrieval",
+      "name": "CodeAtlas Retrieval",
+      "score": 60.16,
+      "status": "boundary",
+      "tasks": 28,
+      "qualityGate": "exact 6 / 6; NL 10 / 10; related 7 / 7; patch 5 / 5; taxonomy 28 entries; index 7 repo-builds",
+      "primaryMetric": "retrieval_quality_and_token_boundary",
+      "baseline": "rg_terms / rg_read",
+      "candidate": "codeatlas_compact / codeatlas_related_compact",
+      "artifacts": [
+        "codeatlas-benchmarks/minirepo/results/minirepo-ablation.json",
+        "codeatlas-benchmarks/minirepo/results/minirepo-analysis.md",
+        "codeatlas-benchmarks/minirepo/results/minirepo-failure-taxonomy.json",
+        "codeatlas-benchmarks/minirepo/results/minirepo-failure-taxonomy.md",
+        "codeatlas-benchmarks/minirepo/results/minirepo-index-summary.json",
+        "codeatlas-benchmarks/minirepo/results/minirepo-index-summary.md",
+        "codeatlas-benchmarks/minirepo/results/minirepo-natural-language-ablation.json",
+        "codeatlas-benchmarks/minirepo/results/minirepo-natural-language-analysis.md",
+        "codeatlas-benchmarks/minirepo/results/minirepo-patch-localization-ablation.json",
+        "codeatlas-benchmarks/minirepo/results/minirepo-patch-localization-analysis.md",
+        "codeatlas-benchmarks/minirepo/results/minirepo-related-ablation.json",
+        "codeatlas-benchmarks/minirepo/results/minirepo-related-analysis.md"
+      ],
+      "claimBoundary": "This report closes the claim-boundary documentation for CodeAtlas. Current evidence supports only a narrow find-related retrieval-quality signal; cost, returned-token, and latency claims remain boundary/negative, and model-in-the-loop repair evidence is still missing.",
+      "metrics": {
+        "exact_recall_codeatlas_vs_rg": [
+          0.5833333333333334,
+          0.8333333333333334
+        ],
+        "natural_language_recall_codeatlas_vs_rg_terms": [
+          0.7,
+          0.95
+        ],
+        "find_related_recall_codeatlas_vs_rg_terms": [
+          0.9285714285714286,
+          0.8095238095238095
+        ],
+        "patch_recall_codeatlas_vs_rg_terms": [
+          0.8,
+          1.0
+        ]
+      },
+      "gates": {
+        "retrieval_quality_positive_claim_allowed": true,
+        "cost_latency_positive_claim_allowed": false,
+        "model_in_loop_repair_complete": false
+      }
+    },
+    {
+      "id": "code-repair",
+      "name": "Code Repair",
+      "score": 65.0,
+      "status": "boundary",
+      "tasks": 2,
+      "qualityGate": "2/2 local repair gates; 0/2 live model repairs",
+      "primaryMetric": "local_repair_harness_score",
+      "baseline": "failing baseline",
+      "candidate": "deterministic patch + CodeAtlas context",
+      "artifacts": [
+        "benchmarks/eval-center/runs/20260625T000000Z-mvp-v1/manifest.json",
+        "benchmarks/eval-center/runs/20260625T000000Z-mvp-v1/cells.jsonl",
+        "benchmarks/eval-center/runs/20260625T000000Z-mvp-v1/summary.json",
+        "benchmarks/eval-center/runs/20260625T000000Z-mvp-v1/claim-boundary.md"
+      ],
+      "claimBoundary": "MVP evidence validates repair context and executable deterministic repair harness, but does not yet prove model-in-loop repair success.",
+      "metrics": {
+        "raw_local_repair_score": 83.74,
+        "score_cap": 65.0,
+        "cap_reason": "no live model-in-loop repair generation"
+      },
+      "gates": {
+        "evidence_present": true,
+        "no_model_replay": true,
+        "live_model_complete": false,
+        "passed": 2,
+        "total": 2
+      }
+    },
+    {
+      "id": "cheapdoc",
+      "name": "CheapDoc Compact Artifact",
+      "score": 78.0,
+      "status": "supported_narrowly",
+      "tasks": 3,
+      "qualityGate": "2 / 3 structured patches valid",
+      "primaryMetric": "candidate_vs_raw_html_provider_ratio",
+      "baseline": 1.0,
+      "candidate": 0.2081,
+      "artifacts": [
+        "cheapdoc/benchmarks/minidoc/results/minidoc-summary.json",
+        "cheapdoc/benchmarks/minidoc/results/minidoc-summary.md",
+        "cheapdoc/benchmarks/minidoc/model-loop/prompts/minidoc-model-edit-prompts.jsonl",
+        "cheapdoc/benchmarks/minidoc/model-loop/results/oracle-sanity-eval.json",
+        "cheapdoc/benchmarks/minidoc/model-loop/results/oracle-sanity-eval.md",
+        "cheapdoc/benchmarks/minidoc/model-loop/results/provider-export-sanitized-normalized.jsonl",
+        "cheapdoc/benchmarks/minidoc/model-loop/results/provider-export-sanitized-normalized.summary.json",
+        "cheapdoc/benchmarks/minidoc/model-loop/results/provider-export-sanitized-normalized.summary.md",
+        "cheapdoc/benchmarks/minidoc/model-loop/results/runner-echo-sanity-normalized.jsonl",
+        "cheapdoc/benchmarks/minidoc/model-loop/results/runner-echo-sanity-normalized.summary.json",
+        "cheapdoc/benchmarks/minidoc/model-loop/results/runner-echo-sanity-normalized.summary.md",
+        "cheapdoc/benchmarks/minidoc/model-loop/examples/provider_wrapper_template.py",
+        "cheapdoc/benchmarks/minidoc/model-loop/results/template-wrapper-sanity-normalized.jsonl",
+        "cheapdoc/benchmarks/minidoc/model-loop/results/template-wrapper-sanity-normalized.summary.json",
+        "cheapdoc/benchmarks/minidoc/model-loop/results/template-wrapper-sanity-normalized.summary.md"
+      ],
+      "claimBoundary": "This report closes the claim-boundary documentation for the cheapdoc evidence line. It confirms that deterministic representation smoke evidence exists with local patch validity and model-loop plumbing sanity, but it does not close external-provider model-in-the-loop edit evidence or larger fixture coverage. The paper should use narrow wording tied to the minidoc deterministic smoke artifacts.",
+      "metrics": {
+        "patch_validity": 0.6666666666666666,
+        "candidate_vs_raw_html_provider_ratio": 0.2081,
+        "candidate_vs_markdown_provider_ratio": 0.5594,
+        "model_loop_evidence_level": "sanity_only_not_model_evidence"
+      },
+      "gates": {
+        "external_provider_model_loop_complete": false,
+        "edit_quality_claim_allowed": false
+      }
+    },
+    {
+      "id": "agentic-cost",
+      "name": "Agentic Cost",
+      "score": 72.0,
+      "status": "boundary",
+      "tasks": 11,
+      "qualityGate": "11/11 replay cells passed; 3/11 live provider accounting cells",
+      "primaryMetric": "mvp_cost_proxy_score",
+      "baseline": "baseline/full context/raw artifact arms",
+      "candidate": "cache-friendly/compact/local harness arms",
+      "artifacts": [
+        "benchmarks/eval-center/runs/20260625T000000Z-mvp-v1/manifest.json",
+        "benchmarks/eval-center/runs/20260625T000000Z-mvp-v1/cells.jsonl",
+        "benchmarks/eval-center/runs/20260625T000000Z-mvp-v1/summary.json",
+        "benchmarks/eval-center/runs/20260625T000000Z-mvp-v1/claim-boundary.md"
+      ],
+      "claimBoundary": "MVP cost evidence combines live prefix-cache accounting with local token/cost proxies for retrieval, document compaction, and repair. It is evidence-bearing but not a full Ponytail-style live agentic cost run.",
+      "metrics": {
+        "live_baseline_cost_usd": 0.366976,
+        "live_candidate_cost_usd": 0.258237,
+        "live_baseline_uncached_input": 30082,
+        "live_candidate_uncached_input": 7817,
+        "live_cost_score": 71.05,
+        "live_uncached_score": 100.0,
+        "proxy_score": 77.38,
+        "quality_score": 100.0,
+        "score_cap": 72.0
+      },
+      "gates": {
+        "evidence_present": true,
+        "no_model_replay": true,
+        "live_model_complete": false,
+        "passed": 11,
+        "total": 11
+      }
+    }
+  ],
+  "relatedWork": [
+    {
+      "id": "ponytail",
+      "role": "agentic-cost harness, code-repair scorer selftests",
+      "source": "https://github.com/DietrichGebert/ponytail",
+      "localPath": "repohub/ponytail",
+      "observedRevision": "a945778"
+    },
+    {
+      "id": "headroom",
+      "role": "cheapdoc compact artifact line, tool-output compaction line",
+      "source": "https://github.com/headroomlabs-ai/headroom",
+      "localPath": "repohub/headroom",
+      "observedRevision": "8aab8f22"
+    },
+    {
+      "id": "semble",
+      "role": "CodeAtlas retrieval benchmark upgrade, optional external baseline",
+      "source": "https://github.com/MinishLab/semble",
+      "localPath": "repohub/semble",
+      "observedRevision": "41c36f7"
+    },
+    {
+      "id": "swe-bench",
+      "role": "optional code-repair external slice, end-to-end CodeAtlas repair claim gate",
+      "source": "https://github.com/swe-bench/SWE-bench",
+      "localPath": null,
+      "observedRevision": null
+    },
+    {
+      "id": "aider-polyglot",
+      "role": "low-cost repair tasks before SWE-bench-scale runs",
+      "source": "https://github.com/Aider-AI/polyglot-benchmark",
+      "localPath": null,
+      "observedRevision": null
+    },
+    {
+      "id": "coderag-style",
+      "role": "CodeAtlas retrieval-to-repair claim boundary",
+      "source": "https://code-rag-bench.github.io/",
+      "localPath": null,
+      "observedRevision": null
+    }
+  ]
+}

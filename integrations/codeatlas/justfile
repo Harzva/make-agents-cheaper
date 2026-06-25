@@ -1,0 +1,79 @@
+set shell := ["bash", "-e", "-o", "pipefail", "-c"]
+
+default:
+  @just --list
+
+DRY_RUN := "false"
+
+setup:
+  @echo "==> just setup"
+  @make setup
+
+doctor:
+  @echo "==> just doctor"
+  @make doctor
+
+smoke:
+  @echo "==> just smoke"
+  @make smoke
+
+ablation:
+  @echo "==> just ablation"
+  @make ablation
+
+benchmark:
+  @echo "==> just benchmark"
+  @make benchmark
+
+benchmark-gate:
+  @echo "==> just benchmark-gate"
+  @make benchmark-gate
+
+rust-smoke:
+  @echo "==> just rust-smoke"
+  @make rust-smoke
+
+reconcile:
+  @echo "==> just reconcile"
+  @make reconcile
+
+dual-smoke:
+  @echo "==> just dual-smoke"
+  @make dual-smoke
+
+validate-contract:
+  @echo "==> just validate-contract"
+  @make validate-contract
+
+release DRY_RUN="false":
+  @echo "==> just release"
+  @make release DRY_RUN={{DRY_RUN}}
+
+release-rust DRY_RUN="false":
+  @echo "==> just release-rust"
+  @make release-rust DRY_RUN={{DRY_RUN}}
+
+perf:
+  @echo "==> just perf"
+  @make perf
+
+help:
+  @echo "CodeAtlas task runner"
+  @echo "  just setup   : bootstrap environment and install command"
+  @echo "  just doctor  : run environment and tool health checks"
+  @echo "  just smoke   : map -> search -> diff end-to-end smoke"
+  @echo "  just rust-smoke   : rust binary map/search smoke"
+  @echo "  just dual-smoke   : python smoke + rust-smoke"
+  @echo "  just reconcile : compare python/rust diff/search outputs and report reconciliation"
+  @echo "  just perf    : measure map/search latency baseline"
+  @echo "  just ablation : run map/search ablation against configured repos"
+  @echo "  just benchmark : run full evaluation pipeline (ablation + pairwise + reports)"
+  @echo "  just benchmark-gate : run full evaluation pipeline with release gate checks"
+  @echo "  just validate-contract : validate agent-facing CLI json outputs"
+  @echo "  just release : release precheck + local build (DRY_RUN=true to skip publish build)"
+  @echo "  just release-rust : rust build path check (DRY_RUN=true to skip artifact check)"
+  @echo "  just clean   : remove generated artifacts"
+
+clean:
+  @echo "==> just clean"
+  @make clean

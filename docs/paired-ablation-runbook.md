@@ -118,7 +118,7 @@ duration_api_ms
 
 Also record `num_turns` when available. If a simple exact-reply task unexpectedly uses multiple turns, treat the run as a possible quality or harness anomaly and document it.
 
-For `make-agents-cheaper eval`, set:
+For `agentcheaper eval`, set:
 
 ```text
 input_tokens = inputTokens + cacheReadInputTokens + cacheCreationInputTokens

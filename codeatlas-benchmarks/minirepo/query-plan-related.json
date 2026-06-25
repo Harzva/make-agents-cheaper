@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "description": "Find-related cross-file retrieval tasks for CodeAtlas. Each task starts from a seed file and line, then expects related implementation, test, config, or documentation files.",
+  "repos": [
+    {
+      "repo": "toy-agent",
+      "tasks": [
+        {
+          "id": "rel01-patch-validation-tests",
+          "category": "find_related",
+          "mode": "find_related",
+          "relation_type": "test_companion",
+          "query": "tests that import and exercise patch validation behavior",
+          "seed_path": "src/toy_agent/patching.py",
+          "seed_line": 6,
+          "top_k": 5,
+          "baseline_preference": [
+            "codeatlas_related",
+            "codeatlas_related_compact",
+            "rg_terms"
+          ],
+          "expected_patterns": [
+            "tests/test_patching.py"
+          ],
+          "codeatlas_content_types": [
+            "code",
+            "docs"
+          ]
+        },
+        {
+          "id": "rel02-router-config-docs",
+          "category": "find_related",
+          "mode": "find_related",
+          "relation_type": "config_and_docs",
+          "query": "configuration and architecture docs that describe deterministic routing tools",
+          "seed_path": "src/toy_agent/router.py",
+          "seed_line": 10,
+          "top_k": 5,
+          "baseline_preference": [
+            "codeatlas_related",
+            "codeatlas_related_compact",
+            "rg_terms"
+          ],
+          "expected_patterns": [
+            "config/agent.json",
+            "docs/architecture.md"
+          ],
+          "codeatlas_content_types": [
+            "code",
+            "docs",
+            "config"
+          ]
+        },
+        {
+          "id": "rel03-reporting-architecture",
+          "category": "find_related",
+          "mode": "find_related",
+          "relation_type": "doc_companion",
+          "query": "architecture document that names report rendering as deterministic offloading",
+          "seed_path": "src/toy_agent/reporting.py",
+          "seed_line": 6,
+          "top_k": 5,
+          "baseline_preference": [
+            "codeatlas_related",
+            "codeatlas_related_compact",
+            "rg_terms"
+          ],
+          "expected_patterns": [
+            "docs/architecture.md"
+          ],
+          "codeatlas_content_types": [
+            "code",
+            "docs"
+          ]
+        },
+        {
+          "id": "rel04-init-export-implementations",
+          "category": "find_related",
+          "mode": "find_related",
+          "relation_type": "export_to_implementation",
+          "query": "implementation files re-exported from package init for route task validate patch and render report",
+          "seed_path": "src/toy_agent/__init__.py",
+          "seed_line": 3,
+          "top_k": 5,
+          "baseline_preference": [
+            "codeatlas_related",
+            "codeatlas_related_compact",
+            "rg_terms"
+          ],
+          "expected_patterns": [
+            "src/toy_agent/router.py",
+            "src/toy_agent/patching.py",
+            "src/toy_agent/reporting.py"
+          ],
+          "codeatlas_content_types": [
+            "code",
+            "docs",
+            "config"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "workflow-kit",
+      "tasks": [
+        {
+          "id": "rel05-planner-tests-policy",
+          "category": "find_related",
+          "mode": "find_related",
+          "relation_type": "test_and_config_companion",
+          "query": "tests and policy config that exercise deterministic local validation routing",
+          "seed_path": "src/workflow_kit/planner.py",
+          "seed_line": 8,
+          "top_k": 5,
+          "baseline_preference": [
+            "codeatlas_related",
+            "codeatlas_related_compact",
+            "rg_terms"
+          ],
+          "expected_patterns": [
+            "tests/test_planner.py",
+            "config/policy.toml"
+          ],
+          "codeatlas_content_types": [
+            "code",
+            "config",
+            "docs"
+          ]
+        },
+        {
+          "id": "rel06-documents-tests-docs",
+          "category": "find_related",
+          "mode": "find_related",
+          "relation_type": "test_and_doc_companion",
+          "query": "tests and operations docs for document block replacement and compact context windows",
+          "seed_path": "src/workflow_kit/documents.py",
+          "seed_line": 6,
+          "top_k": 5,
+          "baseline_preference": [
+            "codeatlas_related",
+            "codeatlas_related_compact",
+            "rg_terms"
+          ],
+          "expected_patterns": [
+            "tests/test_documents.py",
+            "docs/operations.md"
+          ],
+          "codeatlas_content_types": [
+            "code",
+            "docs"
+          ]
+        },
+        {
+          "id": "rel07-init-export-implementations",
+          "category": "find_related",
+          "mode": "find_related",
+          "relation_type": "export_to_implementation",
+          "query": "implementation files re-exported from workflow kit package init",
+          "seed_path": "src/workflow_kit/__init__.py",
+          "seed_line": 3,
+          "top_k": 5,
+          "baseline_preference": [
+            "codeatlas_related",
+            "codeatlas_related_compact",
+            "rg_terms"
+          ],
+          "expected_patterns": [
+            "src/workflow_kit/cache.py",
+            "src/workflow_kit/documents.py",
+            "src/workflow_kit/metrics.py",
+            "src/workflow_kit/planner.py"
+          ],
+          "codeatlas_content_types": [
+            "code",
+            "docs",
+            "config"
+          ]
+        }
+      ]
+    }
+  ]
+}

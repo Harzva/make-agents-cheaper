@@ -1,0 +1,54 @@
+{
+  "schema": "harzva.agentcheaper.live_repair_matrix_summary.v1",
+  "generatedAt": "2026-06-25T03:34:57+00:00",
+  "runId": "20260625T020000Z-live-repair-deepseek-v1",
+  "matrixShape": {
+    "tasks": [
+      "parser-comment-whitespace",
+      "failing-test-repair"
+    ],
+    "arms": [
+      "full_context",
+      "codeatlas_context"
+    ],
+    "models": [
+      "deepseek-chat"
+    ],
+    "repeats": 1
+  },
+  "cellCount": 4,
+  "passed": 0,
+  "validationPassed": 0,
+  "unrelatedGuardPassed": 4,
+  "providerCostObservable": 4,
+  "codeatlasCostWins": 2,
+  "codeatlasCostComparisons": 2,
+  "score": 35.0,
+  "rawScore": 35.0,
+  "scoreCap": 88.0,
+  "status": "boundary",
+  "qualityGate": "0/4 live repair cells passed; 4/4 provider cost observed; 4/4 unrelated-change guards passed",
+  "metrics": {
+    "provider_auth_blocked": false,
+    "total_provider_billed_cost_usd": 0.166748,
+    "mean_provider_billed_cost_usd": 0.041687,
+    "mean_provider_duration_ms": 3766.0,
+    "total_input_tokens": 14017,
+    "total_cache_read_input_tokens": 13056,
+    "total_cache_creation_input_tokens": 0,
+    "total_output_tokens": 1644,
+    "mean_diff_loc": 0.0,
+    "pass_rate": 0.0,
+    "validation_rate": 0.0,
+    "unrelated_change_guard_rate": 1.0,
+    "cost_observable_rate": 1.0,
+    "codeatlas_cost_win_rate": 1.0
+  },
+  "artifacts": [
+    "benchmarks/eval-center/runs/20260625T020000Z-live-repair-deepseek-v1/manifest.json",
+    "benchmarks/eval-center/runs/20260625T020000Z-live-repair-deepseek-v1/cells.jsonl",
+    "benchmarks/eval-center/runs/20260625T020000Z-live-repair-deepseek-v1/summary.json",
+    "benchmarks/eval-center/runs/20260625T020000Z-live-repair-deepseek-v1/claim-boundary.md"
+  ],
+  "claimBoundary": "This live code-repair slice is evidence-bearing only when provider authentication succeeds. If status is blocked, the run records harness readiness but does not support a live repair quality claim."
+}

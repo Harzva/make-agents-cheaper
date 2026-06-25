@@ -1,0 +1,319 @@
+{
+  "repos": [
+    {
+      "repo": "mcp-code-graph",
+      "tasks": [
+        {
+          "id": "mcg-codemap-01",
+          "category": "codemap",
+          "query": "package.json and mcp server startup",
+          "top_k": 5,
+          "expected_patterns": ["package.json", "dist/index.js", "src/**/*.ts", "README.md"],
+          "codeatlas_content_types": ["code", "docs"],
+          "baseline_preference": ["codeatlas", "mcp_code_graph", "codegraphcontext", "rg_read"],
+          "sota": {
+            "mcp_code_graph": {
+              "tool": "nodes-semantic-search",
+              "repo_ref": "JudiniLabs/mcp-code-graph"
+            }
+          }
+        },
+        {
+          "id": "mcg-coderesearch-01",
+          "category": "coderesearch",
+          "query": "semantic search for CodeGPT graph server",
+          "top_k": 5,
+          "expected_patterns": ["src/**/*.ts", "README.md", "dist/**/*.js", "LICENSE"],
+          "codeatlas_content_types": ["code", "docs", "config"],
+          "baseline_preference": ["codeatlas", "mcp_code_graph", "codegraphcontext", "rg_read"],
+          "sota": {
+            "mcp_code_graph": {
+              "tool": "nodes-semantic-search",
+              "repo_ref": "JudiniLabs/mcp-code-graph"
+            }
+          }
+        },
+        {
+          "id": "mcg-codemap-02",
+          "category": "codemap",
+          "query": "graph tool definitions and protocol",
+          "top_k": 5,
+          "expected_patterns": ["README.md", "server.py", "src/**/*.ts", ".mcp.json.example"],
+          "codeatlas_content_types": ["code", "docs", "config"],
+          "baseline_preference": ["codeatlas", "mcp_code_graph", "codegraphcontext", "rg_read"],
+          "sota": {
+            "mcp_code_graph": {
+              "tool": "nodes-semantic-search",
+              "repo_ref": "JudiniLabs/mcp-code-graph"
+            }
+          }
+        },
+        {
+          "id": "mcg-codediff-01",
+          "category": "codediff",
+          "query": "folder-tree structure for repository",
+          "top_k": 5,
+          "expected_patterns": ["src/**/*.ts", "package.json", "README.md", "dist/**/*.js"],
+          "codeatlas_content_types": ["all"],
+          "baseline_preference": ["codeatlas", "rg_read", "mcp_code_graph", "codegraphcontext"],
+          "sota": {
+            "mcp_code_graph": {
+              "tool": "folder-tree-structure",
+              "repo_ref": "JudiniLabs/mcp-code-graph"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "repo": "CodeGraphContext",
+      "tasks": [
+        {
+          "id": "cgc-codemap-01",
+          "category": "codemap",
+          "query": "index and graph builder",
+          "top_k": 5,
+          "expected_patterns": ["README.md", "src/**/*.py", "codegraphcontext/**/*.py", ".cgcignore", "pyproject.toml"],
+          "codeatlas_content_types": ["code", "docs", "config"],
+          "baseline_preference": ["codeatlas", "codegraphcontext", "rg_read", "mcp_code_graph"],
+          "sota": {
+            "codegraphcontext": {
+              "tool": "find_code",
+              "repo_path_hint": "CodeGraphContext"
+            }
+          }
+        },
+        {
+          "id": "cgc-coderesearch-01",
+          "category": "coderesearch",
+          "query": "find code relationships and callers",
+          "top_k": 5,
+          "expected_patterns": ["src/**/*.py", "find_code", "analyze_code_relationships", "server.py"],
+          "codeatlas_content_types": ["code"],
+          "baseline_preference": ["codeatlas", "codegraphcontext", "rg_read", "mcp_code_graph"],
+          "sota": {
+            "codegraphcontext": {
+              "tool": "find_code",
+              "repo_path_hint": "CodeGraphContext"
+            }
+          }
+        },
+        {
+          "id": "cgc-codemap-02",
+          "category": "codemap",
+          "query": "server tool list and configuration",
+          "top_k": 5,
+          "expected_patterns": ["README.md", "pyproject.toml", "src/codegraphcontext/tool_definitions.py", "src/codegraphcontext/cli/main.py"],
+          "codeatlas_content_types": ["code", "docs"],
+          "baseline_preference": ["codeatlas", "codegraphcontext", "rg_read", "mcp_code_graph"],
+          "sota": {
+            "codegraphcontext": {
+              "tool": "find_code",
+              "repo_path_hint": "CodeGraphContext"
+            }
+          }
+        },
+        {
+          "id": "cgc-codediff-01",
+          "category": "codediff",
+          "query": "dependency and call chain changes",
+          "top_k": 5,
+          "expected_patterns": ["src/**/*.py", "README.md", "src/codegraphcontext/tools", "src/codegraphcontext/core"],
+          "codeatlas_content_types": ["all"],
+          "baseline_preference": ["codeatlas", "rg_read", "codegraphcontext", "mcp_code_graph"],
+          "sota": {
+            "codegraphcontext": {
+              "tool": "find_code",
+              "repo_path_hint": "CodeGraphContext"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "repo": "semble",
+      "tasks": [
+        {
+          "id": "sm-01-codemap",
+          "category": "codemap",
+          "query": "CLI entrypoints and MCP server startup",
+          "top_k": 5,
+          "expected_patterns": ["src/semble/cli.py", "README.md", "pyproject.toml", "Makefile"],
+          "codeatlas_content_types": ["code", "docs", "config"],
+          "baseline_preference": ["codeatlas", "rg_read", "mcp_code_graph", "codegraphcontext"],
+          "sota": {
+            "mcp_code_graph": {
+              "tool": "nodes-semantic-search",
+              "repo_ref": "MinishLab/semble"
+            }
+          }
+        },
+        {
+          "id": "sm-02-codemap",
+          "category": "codemap",
+          "query": "benchmark result files and speed report artifacts",
+          "top_k": 5,
+          "expected_patterns": ["benchmarks/results/*.json", "benchmarks/speed_benchmark.py", "benchmarks/plot.py", "benchmarks/README.md"],
+          "codeatlas_content_types": ["code", "docs"],
+          "baseline_preference": ["codeatlas", "rg_read", "mcp_code_graph", "codegraphcontext"],
+          "sota": {
+            "mcp_code_graph": {
+              "tool": "folder-tree-structure",
+              "repo_ref": "MinishLab/semble"
+            }
+          }
+        },
+        {
+          "id": "sm-03-codemap",
+          "category": "codemap",
+          "query": "configuration fields used for benchmark orchestration",
+          "top_k": 5,
+          "expected_patterns": ["benchmarks/configs.yaml", "benchmarks/data.py", "benchmarks/annotations/*.json", "README.md"],
+          "codeatlas_content_types": ["code", "config"],
+          "baseline_preference": ["codeatlas", "rg_read", "mcp_code_graph", "codegraphcontext"],
+          "sota": {
+            "mcp_code_graph": {
+              "tool": "nodes-semantic-search",
+              "repo_ref": "MinishLab/semble"
+            }
+          }
+        },
+        {
+          "id": "sm-04-codemap",
+          "category": "codemap",
+          "query": "token counting and statistics modules",
+          "top_k": 5,
+          "expected_patterns": ["src/semble/tokens.py", "src/semble/stats.py", "benchmarks/metrics.py", "src/semble/__init__.py"],
+          "codeatlas_content_types": ["code", "docs"],
+          "baseline_preference": ["codeatlas", "rg_read", "mcp_code_graph", "codegraphcontext"],
+          "sota": {
+            "mcp_code_graph": {
+              "tool": "nodes-semantic-search",
+              "repo_ref": "MinishLab/semble"
+            }
+          }
+        },
+        {
+          "id": "sm-05-coderesearch",
+          "category": "coderesearch",
+          "query": "how baselines are defined for speed and retrieval",
+          "top_k": 5,
+          "expected_patterns": ["benchmarks/baselines/*.py", "benchmarks/baselines/__init__.py", "benchmarks/metrics.py", "src/semble/cli.py"],
+          "codeatlas_content_types": ["code"],
+          "baseline_preference": ["codeatlas", "mcp_code_graph", "codegraphcontext", "rg_read"],
+          "sota": {
+            "mcp_code_graph": {
+              "tool": "nodes-semantic-search",
+              "repo_ref": "MinishLab/semble"
+            }
+          }
+        },
+        {
+          "id": "sm-06-coderesearch",
+          "category": "coderesearch",
+          "query": "benchmark runner and script entry points",
+          "top_k": 5,
+          "expected_patterns": ["benchmarks/run_benchmark.py", "benchmarks/speed_benchmark.py", "benchmarks/token_efficiency.py", "Makefile"],
+          "codeatlas_content_types": ["code", "docs"],
+          "baseline_preference": ["codeatlas", "mcp_code_graph", "codegraphcontext", "rg_read"],
+          "sota": {
+            "mcp_code_graph": {
+              "tool": "nodes-semantic-search",
+              "repo_ref": "MinishLab/semble"
+            }
+          }
+        },
+        {
+          "id": "sm-07-coderesearch",
+          "category": "coderesearch",
+          "query": "cache build and index strategy for repository search",
+          "top_k": 5,
+          "expected_patterns": ["src/semble/cli.py", "src/semble/cache.py", "src/semble/indexer.py", "benchmarks/data.py"],
+          "codeatlas_content_types": ["code", "config", "docs"],
+          "baseline_preference": ["codeatlas", "mcp_code_graph", "codegraphcontext", "rg_read"],
+          "sota": {
+            "mcp_code_graph": {
+              "tool": "folder-tree-structure",
+              "repo_ref": "MinishLab/semble"
+            }
+          }
+        },
+        {
+          "id": "sm-08-coderesearch",
+          "category": "coderesearch",
+          "query": "token efficiency benchmark flow and output files",
+          "top_k": 5,
+          "expected_patterns": ["benchmarks/token_efficiency.py", "benchmarks/results/token-efficiency*.json", "benchmarks/metrics.py", "README.md"],
+          "codeatlas_content_types": ["code", "docs"],
+          "baseline_preference": ["codeatlas", "mcp_code_graph", "codegraphcontext", "rg_read"],
+          "sota": {
+            "mcp_code_graph": {
+              "tool": "nodes-semantic-search",
+              "repo_ref": "MinishLab/semble"
+            }
+          }
+        },
+        {
+          "id": "sm-09-codediff",
+          "category": "codediff",
+          "query": "benchmark changelog and changepoints across releases",
+          "top_k": 5,
+          "expected_patterns": ["CHANGELOG.md", "benchmarks/results/*.json", "README.md", "CONTRIBUTING.md"],
+          "codeatlas_content_types": ["all"],
+          "baseline_preference": ["codeatlas", "rg_read", "mcp_code_graph", "codegraphcontext"],
+          "sota": {
+            "mcp_code_graph": {
+              "tool": "folder-tree-structure",
+              "repo_ref": "MinishLab/semble"
+            }
+          }
+        },
+        {
+          "id": "sm-10-codediff",
+          "category": "codediff",
+          "query": "tests around search accuracy and mcp cli",
+          "top_k": 5,
+          "expected_patterns": ["tests/test_search.py", "tests/test_mcp.py", "src/semble/cli.py", "README.md"],
+          "codeatlas_content_types": ["code", "docs"],
+          "baseline_preference": ["codeatlas", "rg_read", "mcp_code_graph", "codegraphcontext"],
+          "sota": {
+            "mcp_code_graph": {
+              "tool": "nodes-semantic-search",
+              "repo_ref": "MinishLab/semble"
+            }
+          }
+        },
+        {
+          "id": "sm-11-codediff",
+          "category": "codediff",
+          "query": "cache invalidation and repository hash management",
+          "top_k": 5,
+          "expected_patterns": ["src/semble/cli.py", "src/semble/stats.py", "src/semble/tokens.py", "README.md"],
+          "codeatlas_content_types": ["code", "config"],
+          "baseline_preference": ["codeatlas", "rg_read", "mcp_code_graph", "codegraphcontext"],
+          "sota": {
+            "mcp_code_graph": {
+              "tool": "nodes-semantic-search",
+              "repo_ref": "MinishLab/semble"
+            }
+          }
+        },
+        {
+          "id": "sm-12-codediff",
+          "category": "codediff",
+          "query": "CI pipeline and benchmark invocation scripts",
+          "top_k": 5,
+          "expected_patterns": ["Makefile", "benchmarks/run_benchmark.py", "benchmarks/sync_repos.py", "README.md"],
+          "codeatlas_content_types": ["code", "docs"],
+          "baseline_preference": ["codeatlas", "rg_read", "mcp_code_graph", "codegraphcontext"],
+          "sota": {
+            "mcp_code_graph": {
+              "tool": "nodes-semantic-search",
+              "repo_ref": "MinishLab/semble"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

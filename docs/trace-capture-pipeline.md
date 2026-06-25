@@ -1,6 +1,6 @@
 # Direct JSON Capture Pipeline
 
-This document describes the current evidence-capture path for the `make-agents-cheaper` evaluation pipeline.
+This document describes the current evidence-capture path for the `agentcheaper` evaluation pipeline.
 
 ## Current Decision
 

@@ -1,0 +1,8 @@
+slice,repo,task_count,repo_file_count,map_status,map_elapsed_ms,map_elapsed_per_task_amortized_ms,source_result
+exact_symbol,toy-agent,6,9,ok,130,21.6667,codeatlas-benchmarks/minirepo/results/minirepo-ablation.json
+natural_language,toy-agent,6,9,ok,155,25.8333,codeatlas-benchmarks/minirepo/results/minirepo-natural-language-ablation.json
+natural_language,workflow-kit,4,13,ok,138,34.5000,codeatlas-benchmarks/minirepo/results/minirepo-natural-language-ablation.json
+find_related,toy-agent,4,9,ok,141,35.2500,codeatlas-benchmarks/minirepo/results/minirepo-related-ablation.json
+find_related,workflow-kit,3,13,ok,145,48.3333,codeatlas-benchmarks/minirepo/results/minirepo-related-ablation.json
+patch_localization,toy-agent,2,9,ok,142,71.0000,codeatlas-benchmarks/minirepo/results/minirepo-patch-localization-ablation.json
+patch_localization,workflow-kit,3,13,ok,149,49.6667,codeatlas-benchmarks/minirepo/results/minirepo-patch-localization-ablation.json

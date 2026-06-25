@@ -1,0 +1,4 @@
+case,baseline_prefix_bytes,cache_friendly_prefix_bytes,baseline_prefix_est_tokens,cache_friendly_prefix_est_tokens,protected_prefix_est_tokens,gain_ratio,target_gain_ratio,status
+git status before repo rules,63,570,16,143,127,8.94,8.0,PASS
+bridge timestamp before policy,49,567,13,142,129,10.92,10.0,PASS
+IDE diagnostics before tools,43,482,11,121,110,11.00,10.0,PASS

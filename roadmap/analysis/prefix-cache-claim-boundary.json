@@ -1,0 +1,81 @@
+{
+  "schema": "agentcheaper.prefix_cache_claim_boundary.v1",
+  "evidence_status": "partial_fixed_diagnostic_supported",
+  "full_matrix_status": "deferred",
+  "supported_claims": [
+    "Stable-prefix scheduling can reduce paid uncached input when provider cache accounting is observable and the task has a large stable prefix."
+  ],
+  "unsupported_claims": [
+    "Universal fast-vs-cost improvement across all agent tasks.",
+    "Universal total-token reduction across all agent tasks.",
+    "Broad latency improvement beyond the fixed diagnostic.",
+    "Completed full-matrix evidence covering multiple providers, tasks, and cache configurations."
+  ],
+  "required_paper_wording": [
+    "Results are from a single fixed dynamic-drift diagnostic with a large stable prefix.",
+    "Earlier V2 pilot slices are mixed/negative and must remain visible.",
+    "Full-matrix expansion is deferred, not completed.",
+    "Latency improvement is observed in the fixed diagnostic only."
+  ],
+  "deferral_reasons": [
+    "Full V2 matrix expansion requires additional provider snapshots, task types, and cache configurations.",
+    "Current evidence is limited to one fixed diagnostic with three paired runs.",
+    "Earlier pilot results (control-steady, dynamic-drift) are mixed or negative and need further investigation."
+  ],
+  "negative_or_mixed_evidence": [
+    {
+      "slice": "control-steady",
+      "uncached_ratio": 0.8950012251899044,
+      "cost_ratio": 0.9238006163997688,
+      "task_success": "3/3 vs 3/3",
+      "note": "mixed or negative; not supporting the narrow claim"
+    },
+    {
+      "slice": "dynamic-drift",
+      "uncached_ratio": 2.153013910355487,
+      "cost_ratio": 1.6450755499477716,
+      "task_success": "3/3 vs 3/3",
+      "note": "mixed or negative; not supporting the narrow claim"
+    }
+  ],
+  "evidence_artifacts": [
+    "docs/data/v2-prefix-fixed-diagnostic-summary.csv",
+    "examples/v2-fixed-diagnostic-baseline.jsonl",
+    "examples/v2-fixed-diagnostic-cache-friendly.jsonl",
+    "docs/data/v2-direct-json-pilot-summary.csv",
+    "docs/data/prefix-toy-benchmark-summary.csv",
+    "docs/data/tool-output-toy-benchmark-summary.csv"
+  ],
+  "metrics": {
+    "uncached_ratio": 0.25985639252709264,
+    "cost_ratio": 0.7036890695849319,
+    "total_latency_ratio": 0.8970801767676767,
+    "baseline_uncached_input": 30082,
+    "candidate_uncached_input": 7817,
+    "baseline_cached_input": 330432,
+    "candidate_cached_input": 327104,
+    "baseline_input_tokens": 360514,
+    "candidate_input_tokens": 334921,
+    "baseline_output_tokens": 2054,
+    "candidate_output_tokens": 2224,
+    "baseline_turns": 15,
+    "candidate_turns": 15,
+    "cache_accounting_observable": true,
+    "baseline_cost_usd": 0.366976,
+    "candidate_cost_usd": 0.258237,
+    "baseline_cache_hit_pct": 91.66,
+    "candidate_cache_hit_pct": 97.67,
+    "baseline_model_latency_ms": 20549.0,
+    "candidate_model_latency_ms": 18343.333333333332,
+    "baseline_total_latency_ms": 21120.0,
+    "candidate_total_latency_ms": 18946.333333333332,
+    "validation_gate": "3/3 vs 3/3",
+    "task_success_gate": "3/3 vs 3/3"
+  },
+  "summary": {
+    "claim_boundary_ready": true,
+    "paper_claim_should_be_narrow": true,
+    "full_matrix_complete": false,
+    "interpretation": "This report documents the claim boundary for the prefix-cache evidence line based on the fixed V2 dynamic-drift diagnostic. It closes the documentation gap for what can and cannot be claimed, but does not close the full-matrix expansion itself. The paper should use narrow wording tied to the specific diagnostic artifacts."
+  }
+}

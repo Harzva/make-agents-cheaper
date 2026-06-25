@@ -1,0 +1,12 @@
+{
+  "boundary": "The normalized JSONL preserves only prompt id, model id, model text, optional token counts, optional latency, and run id. Keep raw provider exports private unless separately reviewed and redacted.",
+  "input": "private/cheapdoc-model-loop/echo-sanity-2026-05-31/raw-provider-export.jsonl",
+  "output": "cheapdoc/benchmarks/minidoc/model-loop/results/runner-echo-sanity-normalized.jsonl",
+  "prompt_pack": "cheapdoc/benchmarks/minidoc/model-loop/prompts/minidoc-model-edit-prompts.jsonl",
+  "prompt_validation": true,
+  "rows_read": 4,
+  "rows_skipped": 0,
+  "rows_written": 4,
+  "schema": "agentcheaper.cheapdoc_provider_export_normalization.v1",
+  "skipped": []
+}

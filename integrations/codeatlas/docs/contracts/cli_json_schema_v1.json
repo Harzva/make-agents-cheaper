@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "description": "CodeAtlas v1 CLI contract for JSON outputs.",
+  "root": {
+    "required": ["schema_version", "command", "status", "elapsed_ms", "data"],
+    "optional": ["error"],
+    "fields": {
+      "schema_version": { "type": "integer", "value": 1 },
+      "command": { "type": "string", "enum": ["map", "search", "find-related", "diff", "mcp", "init"] },
+      "status": { "type": "string", "enum": ["ok", "error"] },
+      "elapsed_ms": { "type": "integer", "min": 0 }
+    }
+  },
+  "commands": {
+    "map": {
+      "required": ["file_count", "symbol_count", "cache_path", "stale_files", "stale", "repo_root"],
+      "fields": {
+        "file_count": { "type": "integer" },
+        "symbol_count": { "type": "integer" },
+        "cache_path": { "type": "string" },
+        "stale_files": { "type": "array", "items": "string" },
+        "stale": { "type": "boolean" },
+        "repo_root": { "type": "string" }
+      }
+    },
+    "search": {
+      "required": ["query", "repo", "content_types", "top_k", "result_count", "map_used", "stale_map", "hits"],
+      "fields": {
+        "query": { "type": "string" },
+        "repo": { "type": "string" },
+        "content_types": { "type": "array", "items": "string" },
+        "top_k": { "type": "integer" },
+        "result_count": { "type": "integer" },
+        "map_used": { "type": "boolean" },
+        "stale_map": { "type": "boolean" },
+        "hits": { "type": "array", "items": "SearchHit" }
+      },
+      "search_hit": {
+        "required": ["file_path", "start_line", "end_line", "score", "chunk", "query", "content_type"],
+        "fields": {
+          "file_path": { "type": "string" },
+          "start_line": { "type": "integer" },
+          "end_line": { "type": "integer" },
+          "score": { "type": "number" },
+          "chunk": { "type": "string" },
+          "query": { "type": "string" },
+          "content_type": { "type": "string" }
+        }
+      }
+    },
+    "diff": {
+      "required": ["repo", "base", "cached", "content_types", "top_k", "changes", "rows"],
+      "fields": {
+        "repo": { "type": "string" },
+        "base": { "type": "string" },
+        "cached": { "type": "boolean" },
+        "content_types": { "type": "array", "items": "string" },
+        "top_k": { "type": "integer" },
+        "changes": {
+          "type": "object",
+          "required": ["added", "modified", "deleted", "renamed", "copied"],
+          "fields": {
+            "added": { "type": "integer" },
+            "modified": { "type": "integer" },
+            "deleted": { "type": "integer" },
+            "renamed": { "type": "integer" },
+            "copied": { "type": "integer" }
+          }
+        },
+        "rows": { "type": "array", "items": "DiffRow" }
+      },
+      "diff_row": {
+        "required": ["status", "path", "base_path", "symbols", "suggestions"],
+        "fields": {
+          "status": { "type": "string", "enum": ["added", "modified", "deleted", "renamed", "copied"] },
+          "path": { "type": "string" },
+          "base_path": { "type": "string" },
+          "symbols": { "type": "array", "items": "string" },
+          "suggestions": { "type": "array", "items": "SearchHit" }
+        }
+      }
+    }
+  }
+}

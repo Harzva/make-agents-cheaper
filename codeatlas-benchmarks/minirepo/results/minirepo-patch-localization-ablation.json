@@ -1,0 +1,1334 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-05-31T04:14:18.611344+00:00",
+  "status": "ok",
+  "summary": {
+    "total_tasks": 5,
+    "completed": 5,
+    "by_category": {
+      "patch_localization": 5
+    },
+    "by_baseline": {
+      "codeatlas": {
+        "ok": 5,
+        "error": 0,
+        "unavailable": 0
+      },
+      "codeatlas_compact": {
+        "ok": 5,
+        "error": 0,
+        "unavailable": 0
+      },
+      "codeatlas_related": {
+        "ok": 0,
+        "error": 0,
+        "unavailable": 0
+      },
+      "codeatlas_related_compact": {
+        "ok": 0,
+        "error": 0,
+        "unavailable": 0
+      },
+      "rg_read": {
+        "ok": 0,
+        "error": 0,
+        "unavailable": 0
+      },
+      "rg_terms": {
+        "ok": 5,
+        "error": 0,
+        "unavailable": 0
+      },
+      "full_context": {
+        "ok": 5,
+        "error": 0,
+        "unavailable": 0
+      },
+      "mcp_code_graph": {
+        "ok": 0,
+        "error": 0,
+        "unavailable": 0
+      },
+      "codegraphcontext": {
+        "ok": 0,
+        "error": 0,
+        "unavailable": 0
+      }
+    },
+    "schema_used": [
+      "new"
+    ],
+    "repo_count": 2,
+    "unavailable_repos": []
+  },
+  "results": [
+    {
+      "repo": "toy-agent",
+      "task_id": "patch01-unknown-block-validation",
+      "category": "patch_localization",
+      "mode": "search",
+      "query": "bug: replace text patches with an unknown block id must be rejected before applying the edit",
+      "query_top_k": 5,
+      "content_types": [
+        "code",
+        "docs",
+        "config"
+      ],
+      "seed_path": "",
+      "seed_line": 0,
+      "relation_type": "",
+      "sota": {},
+      "map_stage": {
+        "status": "ok",
+        "elapsed_ms": 142,
+        "error": null
+      },
+      "baselines": {
+        "codeatlas": {
+          "status": "ok",
+          "elapsed_ms": 145,
+          "result_count": 4,
+          "estimated_tokens": 1010,
+          "precision_at_k": 0.5,
+          "recall_at_k": 1.0,
+          "first_relevant_rank": 1,
+          "overlap": [
+            "src/toy_agent/patching.py",
+            "tests/test_patching.py"
+          ],
+          "relevant_patterns": 2,
+          "hits": [
+            {
+              "file_path": "tests/test_patching.py",
+              "start_line": 1,
+              "end_line": 17
+            },
+            {
+              "file_path": "README.md",
+              "start_line": 1,
+              "end_line": 6
+            },
+            {
+              "file_path": "docs/architecture.md",
+              "start_line": 1,
+              "end_line": 7
+            },
+            {
+              "file_path": "src/toy_agent/patching.py",
+              "start_line": 1,
+              "end_line": 25
+            }
+          ]
+        },
+        "codeatlas_compact": {
+          "status": "ok",
+          "elapsed_ms": 141,
+          "result_count": 4,
+          "estimated_tokens": 280,
+          "precision_at_k": 0.5,
+          "recall_at_k": 1.0,
+          "first_relevant_rank": 1,
+          "overlap": [
+            "src/toy_agent/patching.py",
+            "tests/test_patching.py"
+          ],
+          "relevant_patterns": 2,
+          "top_k_overlap": {
+            "top_k": 5,
+            "overlap_count": 4,
+            "overlap_rate": 1.0,
+            "overlap_rate_pct": 100.0,
+            "overlap": [
+              "README.md",
+              "docs/architecture.md",
+              "src/toy_agent/patching.py",
+              "tests/test_patching.py"
+            ],
+            "primary_count": 4,
+            "secondary_count": 4
+          },
+          "hits": [
+            {
+              "file_path": "tests/test_patching.py",
+              "start_line": 1,
+              "end_line": 17
+            },
+            {
+              "file_path": "README.md",
+              "start_line": 1,
+              "end_line": 6
+            },
+            {
+              "file_path": "docs/architecture.md",
+              "start_line": 1,
+              "end_line": 7
+            },
+            {
+              "file_path": "src/toy_agent/patching.py",
+              "start_line": 1,
+              "end_line": 25
+            }
+          ]
+        },
+        "rg_terms": {
+          "status": "ok",
+          "elapsed_ms": 154,
+          "result_count": 2,
+          "estimated_tokens": 79,
+          "precision_at_k": 1.0,
+          "recall_at_k": 1.0,
+          "first_relevant_rank": 1,
+          "overlap": [
+            "src/toy_agent/patching.py",
+            "tests/test_patching.py"
+          ],
+          "relevant_patterns": 2,
+          "top_k_overlap": {
+            "top_k": 5,
+            "overlap_count": 2,
+            "overlap_rate": 1.0,
+            "overlap_rate_pct": 100.0,
+            "overlap": [
+              "src/toy_agent/patching.py",
+              "tests/test_patching.py"
+            ],
+            "primary_count": 4,
+            "secondary_count": 2
+          },
+          "hits": [
+            {
+              "file_path": "src/toy_agent/patching.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "file_path": "tests/test_patching.py",
+              "start_line": 4,
+              "end_line": 4
+            }
+          ]
+        },
+        "full_context": {
+          "status": "ok",
+          "elapsed_ms": 2,
+          "result_count": 9,
+          "estimated_tokens": 822,
+          "precision_at_k": 0.2222222222222222,
+          "recall_at_k": 1.0,
+          "first_relevant_rank": 6,
+          "overlap": [
+            "src/toy_agent/patching.py",
+            "tests/test_patching.py"
+          ],
+          "relevant_patterns": 2,
+          "top_k_overlap": {
+            "top_k": 5,
+            "overlap_count": 2,
+            "overlap_rate": 0.5,
+            "overlap_rate_pct": 50.0,
+            "overlap": [
+              "README.md",
+              "docs/architecture.md"
+            ],
+            "primary_count": 4,
+            "secondary_count": 5
+          },
+          "hits": [
+            {
+              "file_path": ".gitignore",
+              "start_line": 1,
+              "end_line": 2
+            },
+            {
+              "file_path": "README.md",
+              "start_line": 1,
+              "end_line": 6
+            },
+            {
+              "file_path": "config/agent.json",
+              "start_line": 1,
+              "end_line": 5
+            },
+            {
+              "file_path": "docs/architecture.md",
+              "start_line": 1,
+              "end_line": 7
+            },
+            {
+              "file_path": "src/toy_agent/__init__.py",
+              "start_line": 1,
+              "end_line": 7
+            },
+            {
+              "file_path": "src/toy_agent/patching.py",
+              "start_line": 1,
+              "end_line": 25
+            },
+            {
+              "file_path": "src/toy_agent/reporting.py",
+              "start_line": 1,
+              "end_line": 16
+            },
+            {
+              "file_path": "src/toy_agent/router.py",
+              "start_line": 1,
+              "end_line": 17
+            },
+            {
+              "file_path": "tests/test_patching.py",
+              "start_line": 1,
+              "end_line": 17
+            }
+          ]
+        }
+      }
+    },
+    {
+      "repo": "toy-agent",
+      "task_id": "patch02-cache-mode-routing",
+      "category": "patch_localization",
+      "mode": "search",
+      "query": "bug: search render and patch tasks should stay in the harness only when stable prefix cache mode is configured",
+      "query_top_k": 5,
+      "content_types": [
+        "code",
+        "docs",
+        "config"
+      ],
+      "seed_path": "",
+      "seed_line": 0,
+      "relation_type": "",
+      "sota": {},
+      "map_stage": {
+        "status": "ok",
+        "elapsed_ms": 142,
+        "error": null
+      },
+      "baselines": {
+        "codeatlas": {
+          "status": "ok",
+          "elapsed_ms": 142,
+          "result_count": 5,
+          "estimated_tokens": 1148,
+          "precision_at_k": 0.4,
+          "recall_at_k": 1.0,
+          "first_relevant_rank": 1,
+          "overlap": [
+            "config/agent.json",
+            "src/toy_agent/router.py"
+          ],
+          "relevant_patterns": 2,
+          "hits": [
+            {
+              "file_path": "src/toy_agent/router.py",
+              "start_line": 1,
+              "end_line": 17
+            },
+            {
+              "file_path": "config/agent.json",
+              "start_line": 1,
+              "end_line": 5
+            },
+            {
+              "file_path": "README.md",
+              "start_line": 1,
+              "end_line": 6
+            },
+            {
+              "file_path": "docs/architecture.md",
+              "start_line": 1,
+              "end_line": 7
+            },
+            {
+              "file_path": "src/toy_agent/patching.py",
+              "start_line": 1,
+              "end_line": 25
+            }
+          ]
+        },
+        "codeatlas_compact": {
+          "status": "ok",
+          "elapsed_ms": 141,
+          "result_count": 5,
+          "estimated_tokens": 342,
+          "precision_at_k": 0.4,
+          "recall_at_k": 1.0,
+          "first_relevant_rank": 1,
+          "overlap": [
+            "config/agent.json",
+            "src/toy_agent/router.py"
+          ],
+          "relevant_patterns": 2,
+          "top_k_overlap": {
+            "top_k": 5,
+            "overlap_count": 5,
+            "overlap_rate": 1.0,
+            "overlap_rate_pct": 100.0,
+            "overlap": [
+              "README.md",
+              "config/agent.json",
+              "docs/architecture.md",
+              "src/toy_agent/patching.py",
+              "src/toy_agent/router.py"
+            ],
+            "primary_count": 5,
+            "secondary_count": 5
+          },
+          "hits": [
+            {
+              "file_path": "src/toy_agent/router.py",
+              "start_line": 1,
+              "end_line": 17
+            },
+            {
+              "file_path": "config/agent.json",
+              "start_line": 1,
+              "end_line": 5
+            },
+            {
+              "file_path": "README.md",
+              "start_line": 1,
+              "end_line": 6
+            },
+            {
+              "file_path": "docs/architecture.md",
+              "start_line": 1,
+              "end_line": 7
+            },
+            {
+              "file_path": "src/toy_agent/patching.py",
+              "start_line": 1,
+              "end_line": 25
+            }
+          ]
+        },
+        "rg_terms": {
+          "status": "ok",
+          "elapsed_ms": 182,
+          "result_count": 5,
+          "estimated_tokens": 183,
+          "precision_at_k": 0.4,
+          "recall_at_k": 1.0,
+          "first_relevant_rank": 1,
+          "overlap": [
+            "config/agent.json",
+            "src/toy_agent/router.py"
+          ],
+          "relevant_patterns": 2,
+          "top_k_overlap": {
+            "top_k": 5,
+            "overlap_count": 4,
+            "overlap_rate": 0.8,
+            "overlap_rate_pct": 80.0,
+            "overlap": [
+              "README.md",
+              "config/agent.json",
+              "docs/architecture.md",
+              "src/toy_agent/router.py"
+            ],
+            "primary_count": 5,
+            "secondary_count": 5
+          },
+          "hits": [
+            {
+              "file_path": "src/toy_agent/router.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "file_path": "config/agent.json",
+              "start_line": 3,
+              "end_line": 3
+            },
+            {
+              "file_path": "README.md",
+              "start_line": 5,
+              "end_line": 5
+            },
+            {
+              "file_path": "docs/architecture.md",
+              "start_line": 3,
+              "end_line": 3
+            },
+            {
+              "file_path": "src/toy_agent/__init__.py",
+              "start_line": 4,
+              "end_line": 4
+            }
+          ]
+        },
+        "full_context": {
+          "status": "ok",
+          "elapsed_ms": 1,
+          "result_count": 9,
+          "estimated_tokens": 822,
+          "precision_at_k": 0.2222222222222222,
+          "recall_at_k": 1.0,
+          "first_relevant_rank": 3,
+          "overlap": [
+            "config/agent.json",
+            "src/toy_agent/router.py"
+          ],
+          "relevant_patterns": 2,
+          "top_k_overlap": {
+            "top_k": 5,
+            "overlap_count": 3,
+            "overlap_rate": 0.6,
+            "overlap_rate_pct": 60.0,
+            "overlap": [
+              "README.md",
+              "config/agent.json",
+              "docs/architecture.md"
+            ],
+            "primary_count": 5,
+            "secondary_count": 5
+          },
+          "hits": [
+            {
+              "file_path": ".gitignore",
+              "start_line": 1,
+              "end_line": 2
+            },
+            {
+              "file_path": "README.md",
+              "start_line": 1,
+              "end_line": 6
+            },
+            {
+              "file_path": "config/agent.json",
+              "start_line": 1,
+              "end_line": 5
+            },
+            {
+              "file_path": "docs/architecture.md",
+              "start_line": 1,
+              "end_line": 7
+            },
+            {
+              "file_path": "src/toy_agent/__init__.py",
+              "start_line": 1,
+              "end_line": 7
+            },
+            {
+              "file_path": "src/toy_agent/patching.py",
+              "start_line": 1,
+              "end_line": 25
+            },
+            {
+              "file_path": "src/toy_agent/reporting.py",
+              "start_line": 1,
+              "end_line": 16
+            },
+            {
+              "file_path": "src/toy_agent/router.py",
+              "start_line": 1,
+              "end_line": 17
+            },
+            {
+              "file_path": "tests/test_patching.py",
+              "start_line": 1,
+              "end_line": 17
+            }
+          ]
+        }
+      }
+    },
+    {
+      "repo": "workflow-kit",
+      "task_id": "patch03-local-validation-lane",
+      "category": "patch_localization",
+      "mode": "search",
+      "query": "bug: validation work is routed to the model even though local validation is enabled and deterministic budget is available",
+      "query_top_k": 5,
+      "content_types": [
+        "code",
+        "docs",
+        "config"
+      ],
+      "seed_path": "",
+      "seed_line": 0,
+      "relation_type": "",
+      "sota": {},
+      "map_stage": {
+        "status": "ok",
+        "elapsed_ms": 149,
+        "error": null
+      },
+      "baselines": {
+        "codeatlas": {
+          "status": "ok",
+          "elapsed_ms": 136,
+          "result_count": 5,
+          "estimated_tokens": 1145,
+          "precision_at_k": 0.6,
+          "recall_at_k": 1.0,
+          "first_relevant_rank": 3,
+          "overlap": [
+            "config/policy.toml",
+            "src/workflow_kit/planner.py",
+            "tests/test_planner.py"
+          ],
+          "relevant_patterns": 3,
+          "hits": [
+            {
+              "file_path": "docs/operations.md",
+              "start_line": 1,
+              "end_line": 8
+            },
+            {
+              "file_path": "README.md",
+              "start_line": 1,
+              "end_line": 6
+            },
+            {
+              "file_path": "src/workflow_kit/planner.py",
+              "start_line": 1,
+              "end_line": 21
+            },
+            {
+              "file_path": "config/policy.toml",
+              "start_line": 1,
+              "end_line": 11
+            },
+            {
+              "file_path": "tests/test_planner.py",
+              "start_line": 1,
+              "end_line": 11
+            }
+          ]
+        },
+        "codeatlas_compact": {
+          "status": "ok",
+          "elapsed_ms": 140,
+          "result_count": 5,
+          "estimated_tokens": 346,
+          "precision_at_k": 0.6,
+          "recall_at_k": 1.0,
+          "first_relevant_rank": 3,
+          "overlap": [
+            "config/policy.toml",
+            "src/workflow_kit/planner.py",
+            "tests/test_planner.py"
+          ],
+          "relevant_patterns": 3,
+          "top_k_overlap": {
+            "top_k": 5,
+            "overlap_count": 5,
+            "overlap_rate": 1.0,
+            "overlap_rate_pct": 100.0,
+            "overlap": [
+              "README.md",
+              "config/policy.toml",
+              "docs/operations.md",
+              "src/workflow_kit/planner.py",
+              "tests/test_planner.py"
+            ],
+            "primary_count": 5,
+            "secondary_count": 5
+          },
+          "hits": [
+            {
+              "file_path": "docs/operations.md",
+              "start_line": 1,
+              "end_line": 8
+            },
+            {
+              "file_path": "README.md",
+              "start_line": 1,
+              "end_line": 6
+            },
+            {
+              "file_path": "src/workflow_kit/planner.py",
+              "start_line": 1,
+              "end_line": 21
+            },
+            {
+              "file_path": "config/policy.toml",
+              "start_line": 1,
+              "end_line": 11
+            },
+            {
+              "file_path": "tests/test_planner.py",
+              "start_line": 1,
+              "end_line": 11
+            }
+          ]
+        },
+        "rg_terms": {
+          "status": "ok",
+          "elapsed_ms": 151,
+          "result_count": 5,
+          "estimated_tokens": 178,
+          "precision_at_k": 0.6,
+          "recall_at_k": 1.0,
+          "first_relevant_rank": 1,
+          "overlap": [
+            "config/policy.toml",
+            "src/workflow_kit/planner.py",
+            "tests/test_planner.py"
+          ],
+          "relevant_patterns": 3,
+          "top_k_overlap": {
+            "top_k": 5,
+            "overlap_count": 5,
+            "overlap_rate": 1.0,
+            "overlap_rate_pct": 100.0,
+            "overlap": [
+              "README.md",
+              "config/policy.toml",
+              "docs/operations.md",
+              "src/workflow_kit/planner.py",
+              "tests/test_planner.py"
+            ],
+            "primary_count": 5,
+            "secondary_count": 5
+          },
+          "hits": [
+            {
+              "file_path": "src/workflow_kit/planner.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "file_path": "tests/test_planner.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "file_path": "config/policy.toml",
+              "start_line": 2,
+              "end_line": 2
+            },
+            {
+              "file_path": "docs/operations.md",
+              "start_line": 3,
+              "end_line": 3
+            },
+            {
+              "file_path": "README.md",
+              "start_line": 1,
+              "end_line": 1
+            }
+          ]
+        },
+        "full_context": {
+          "status": "ok",
+          "elapsed_ms": 3,
+          "result_count": 13,
+          "estimated_tokens": 1465,
+          "precision_at_k": 0.23076923076923078,
+          "recall_at_k": 1.0,
+          "first_relevant_rank": 3,
+          "overlap": [
+            "config/policy.toml",
+            "src/workflow_kit/planner.py",
+            "tests/test_planner.py"
+          ],
+          "relevant_patterns": 3,
+          "top_k_overlap": {
+            "top_k": 5,
+            "overlap_count": 3,
+            "overlap_rate": 0.6,
+            "overlap_rate_pct": 60.0,
+            "overlap": [
+              "README.md",
+              "config/policy.toml",
+              "docs/operations.md"
+            ],
+            "primary_count": 5,
+            "secondary_count": 5
+          },
+          "hits": [
+            {
+              "file_path": ".gitignore",
+              "start_line": 1,
+              "end_line": 2
+            },
+            {
+              "file_path": "README.md",
+              "start_line": 1,
+              "end_line": 6
+            },
+            {
+              "file_path": "config/policy.toml",
+              "start_line": 1,
+              "end_line": 11
+            },
+            {
+              "file_path": "docs/operations.md",
+              "start_line": 1,
+              "end_line": 8
+            },
+            {
+              "file_path": "src/workflow_kit/__init__.py",
+              "start_line": 1,
+              "end_line": 13
+            },
+            {
+              "file_path": "src/workflow_kit/cache.py",
+              "start_line": 1,
+              "end_line": 23
+            },
+            {
+              "file_path": "src/workflow_kit/documents.py",
+              "start_line": 1,
+              "end_line": 23
+            },
+            {
+              "file_path": "src/workflow_kit/metrics.py",
+              "start_line": 1,
+              "end_line": 29
+            },
+            {
+              "file_path": "src/workflow_kit/planner.py",
+              "start_line": 1,
+              "end_line": 21
+            },
+            {
+              "file_path": "tests/conftest.py",
+              "start_line": 1,
+              "end_line": 10
+            },
+            {
+              "file_path": "tests/test_documents.py",
+              "start_line": 1,
+              "end_line": 13
+            },
+            {
+              "file_path": "tests/test_metrics.py",
+              "start_line": 1,
+              "end_line": 19
+            },
+            {
+              "file_path": "tests/test_planner.py",
+              "start_line": 1,
+              "end_line": 11
+            }
+          ]
+        }
+      }
+    },
+    {
+      "repo": "workflow-kit",
+      "task_id": "patch04-jsonl-failure-category",
+      "category": "patch_localization",
+      "mode": "search",
+      "query": "bug: exported JSONL metric rows drop the failure category for unsuccessful benchmark records",
+      "query_top_k": 5,
+      "content_types": [
+        "code",
+        "docs",
+        "config"
+      ],
+      "seed_path": "",
+      "seed_line": 0,
+      "relation_type": "",
+      "sota": {},
+      "map_stage": {
+        "status": "ok",
+        "elapsed_ms": 149,
+        "error": null
+      },
+      "baselines": {
+        "codeatlas": {
+          "status": "ok",
+          "elapsed_ms": 151,
+          "result_count": 5,
+          "estimated_tokens": 1310,
+          "precision_at_k": 0.2,
+          "recall_at_k": 0.5,
+          "first_relevant_rank": 1,
+          "overlap": [
+            "src/workflow_kit/metrics.py"
+          ],
+          "relevant_patterns": 2,
+          "hits": [
+            {
+              "file_path": "src/workflow_kit/metrics.py",
+              "start_line": 1,
+              "end_line": 29
+            },
+            {
+              "file_path": "README.md",
+              "start_line": 1,
+              "end_line": 6
+            },
+            {
+              "file_path": "docs/operations.md",
+              "start_line": 1,
+              "end_line": 8
+            },
+            {
+              "file_path": "src/workflow_kit/__init__.py",
+              "start_line": 1,
+              "end_line": 13
+            },
+            {
+              "file_path": "src/workflow_kit/planner.py",
+              "start_line": 1,
+              "end_line": 21
+            }
+          ]
+        },
+        "codeatlas_compact": {
+          "status": "ok",
+          "elapsed_ms": 141,
+          "result_count": 5,
+          "estimated_tokens": 345,
+          "precision_at_k": 0.2,
+          "recall_at_k": 0.5,
+          "first_relevant_rank": 1,
+          "overlap": [
+            "src/workflow_kit/metrics.py"
+          ],
+          "relevant_patterns": 2,
+          "top_k_overlap": {
+            "top_k": 5,
+            "overlap_count": 5,
+            "overlap_rate": 1.0,
+            "overlap_rate_pct": 100.0,
+            "overlap": [
+              "README.md",
+              "docs/operations.md",
+              "src/workflow_kit/__init__.py",
+              "src/workflow_kit/metrics.py",
+              "src/workflow_kit/planner.py"
+            ],
+            "primary_count": 5,
+            "secondary_count": 5
+          },
+          "hits": [
+            {
+              "file_path": "src/workflow_kit/metrics.py",
+              "start_line": 1,
+              "end_line": 29
+            },
+            {
+              "file_path": "README.md",
+              "start_line": 1,
+              "end_line": 6
+            },
+            {
+              "file_path": "docs/operations.md",
+              "start_line": 1,
+              "end_line": 8
+            },
+            {
+              "file_path": "src/workflow_kit/__init__.py",
+              "start_line": 1,
+              "end_line": 13
+            },
+            {
+              "file_path": "src/workflow_kit/planner.py",
+              "start_line": 1,
+              "end_line": 21
+            }
+          ]
+        },
+        "rg_terms": {
+          "status": "ok",
+          "elapsed_ms": 155,
+          "result_count": 5,
+          "estimated_tokens": 187,
+          "precision_at_k": 0.4,
+          "recall_at_k": 1.0,
+          "first_relevant_rank": 1,
+          "overlap": [
+            "src/workflow_kit/metrics.py",
+            "tests/test_metrics.py"
+          ],
+          "relevant_patterns": 2,
+          "top_k_overlap": {
+            "top_k": 5,
+            "overlap_count": 4,
+            "overlap_rate": 0.8,
+            "overlap_rate_pct": 80.0,
+            "overlap": [
+              "README.md",
+              "docs/operations.md",
+              "src/workflow_kit/__init__.py",
+              "src/workflow_kit/metrics.py"
+            ],
+            "primary_count": 5,
+            "secondary_count": 5
+          },
+          "hits": [
+            {
+              "file_path": "src/workflow_kit/metrics.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "file_path": "docs/operations.md",
+              "start_line": 5,
+              "end_line": 5
+            },
+            {
+              "file_path": "tests/test_metrics.py",
+              "start_line": 3,
+              "end_line": 3
+            },
+            {
+              "file_path": "src/workflow_kit/__init__.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "file_path": "README.md",
+              "start_line": 3,
+              "end_line": 3
+            }
+          ]
+        },
+        "full_context": {
+          "status": "ok",
+          "elapsed_ms": 2,
+          "result_count": 13,
+          "estimated_tokens": 1465,
+          "precision_at_k": 0.15384615384615385,
+          "recall_at_k": 1.0,
+          "first_relevant_rank": 8,
+          "overlap": [
+            "src/workflow_kit/metrics.py",
+            "tests/test_metrics.py"
+          ],
+          "relevant_patterns": 2,
+          "top_k_overlap": {
+            "top_k": 5,
+            "overlap_count": 3,
+            "overlap_rate": 0.6,
+            "overlap_rate_pct": 60.0,
+            "overlap": [
+              "README.md",
+              "docs/operations.md",
+              "src/workflow_kit/__init__.py"
+            ],
+            "primary_count": 5,
+            "secondary_count": 5
+          },
+          "hits": [
+            {
+              "file_path": ".gitignore",
+              "start_line": 1,
+              "end_line": 2
+            },
+            {
+              "file_path": "README.md",
+              "start_line": 1,
+              "end_line": 6
+            },
+            {
+              "file_path": "config/policy.toml",
+              "start_line": 1,
+              "end_line": 11
+            },
+            {
+              "file_path": "docs/operations.md",
+              "start_line": 1,
+              "end_line": 8
+            },
+            {
+              "file_path": "src/workflow_kit/__init__.py",
+              "start_line": 1,
+              "end_line": 13
+            },
+            {
+              "file_path": "src/workflow_kit/cache.py",
+              "start_line": 1,
+              "end_line": 23
+            },
+            {
+              "file_path": "src/workflow_kit/documents.py",
+              "start_line": 1,
+              "end_line": 23
+            },
+            {
+              "file_path": "src/workflow_kit/metrics.py",
+              "start_line": 1,
+              "end_line": 29
+            },
+            {
+              "file_path": "src/workflow_kit/planner.py",
+              "start_line": 1,
+              "end_line": 21
+            },
+            {
+              "file_path": "tests/conftest.py",
+              "start_line": 1,
+              "end_line": 10
+            },
+            {
+              "file_path": "tests/test_documents.py",
+              "start_line": 1,
+              "end_line": 13
+            },
+            {
+              "file_path": "tests/test_metrics.py",
+              "start_line": 1,
+              "end_line": 19
+            },
+            {
+              "file_path": "tests/test_planner.py",
+              "start_line": 1,
+              "end_line": 11
+            }
+          ]
+        }
+      }
+    },
+    {
+      "repo": "workflow-kit",
+      "task_id": "patch05-document-block-guard",
+      "category": "patch_localization",
+      "mode": "search",
+      "query": "bug: document replacement accepts an unknown block id instead of raising an error and keeping patch validation deterministic",
+      "query_top_k": 5,
+      "content_types": [
+        "code",
+        "docs",
+        "config"
+      ],
+      "seed_path": "",
+      "seed_line": 0,
+      "relation_type": "",
+      "sota": {},
+      "map_stage": {
+        "status": "ok",
+        "elapsed_ms": 149,
+        "error": null
+      },
+      "baselines": {
+        "codeatlas": {
+          "status": "ok",
+          "elapsed_ms": 143,
+          "result_count": 4,
+          "estimated_tokens": 1308,
+          "precision_at_k": 0.25,
+          "recall_at_k": 0.5,
+          "first_relevant_rank": 2,
+          "overlap": [
+            "src/workflow_kit/documents.py"
+          ],
+          "relevant_patterns": 2,
+          "hits": [
+            {
+              "file_path": "docs/operations.md",
+              "start_line": 1,
+              "end_line": 8
+            },
+            {
+              "file_path": "src/workflow_kit/documents.py",
+              "start_line": 1,
+              "end_line": 23
+            },
+            {
+              "file_path": "src/workflow_kit/planner.py",
+              "start_line": 1,
+              "end_line": 21
+            },
+            {
+              "file_path": "tests/test_metrics.py",
+              "start_line": 1,
+              "end_line": 19
+            }
+          ]
+        },
+        "codeatlas_compact": {
+          "status": "ok",
+          "elapsed_ms": 141,
+          "result_count": 4,
+          "estimated_tokens": 289,
+          "precision_at_k": 0.25,
+          "recall_at_k": 0.5,
+          "first_relevant_rank": 2,
+          "overlap": [
+            "src/workflow_kit/documents.py"
+          ],
+          "relevant_patterns": 2,
+          "top_k_overlap": {
+            "top_k": 5,
+            "overlap_count": 4,
+            "overlap_rate": 1.0,
+            "overlap_rate_pct": 100.0,
+            "overlap": [
+              "docs/operations.md",
+              "src/workflow_kit/documents.py",
+              "src/workflow_kit/planner.py",
+              "tests/test_metrics.py"
+            ],
+            "primary_count": 4,
+            "secondary_count": 4
+          },
+          "hits": [
+            {
+              "file_path": "docs/operations.md",
+              "start_line": 1,
+              "end_line": 8
+            },
+            {
+              "file_path": "src/workflow_kit/documents.py",
+              "start_line": 1,
+              "end_line": 23
+            },
+            {
+              "file_path": "src/workflow_kit/planner.py",
+              "start_line": 1,
+              "end_line": 21
+            },
+            {
+              "file_path": "tests/test_metrics.py",
+              "start_line": 1,
+              "end_line": 19
+            }
+          ]
+        },
+        "rg_terms": {
+          "status": "ok",
+          "elapsed_ms": 165,
+          "result_count": 5,
+          "estimated_tokens": 159,
+          "precision_at_k": 0.4,
+          "recall_at_k": 1.0,
+          "first_relevant_rank": 1,
+          "overlap": [
+            "src/workflow_kit/documents.py",
+            "tests/test_documents.py"
+          ],
+          "relevant_patterns": 2,
+          "top_k_overlap": {
+            "top_k": 5,
+            "overlap_count": 3,
+            "overlap_rate": 0.75,
+            "overlap_rate_pct": 75.0,
+            "overlap": [
+              "docs/operations.md",
+              "src/workflow_kit/documents.py",
+              "src/workflow_kit/planner.py"
+            ],
+            "primary_count": 4,
+            "secondary_count": 5
+          },
+          "hits": [
+            {
+              "file_path": "src/workflow_kit/documents.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "file_path": "docs/operations.md",
+              "start_line": 3,
+              "end_line": 3
+            },
+            {
+              "file_path": "tests/test_documents.py",
+              "start_line": 3,
+              "end_line": 3
+            },
+            {
+              "file_path": "src/workflow_kit/planner.py",
+              "start_line": 1,
+              "end_line": 1
+            },
+            {
+              "file_path": "README.md",
+              "start_line": 5,
+              "end_line": 5
+            }
+          ]
+        },
+        "full_context": {
+          "status": "ok",
+          "elapsed_ms": 2,
+          "result_count": 13,
+          "estimated_tokens": 1465,
+          "precision_at_k": 0.15384615384615385,
+          "recall_at_k": 1.0,
+          "first_relevant_rank": 7,
+          "overlap": [
+            "src/workflow_kit/documents.py",
+            "tests/test_documents.py"
+          ],
+          "relevant_patterns": 2,
+          "top_k_overlap": {
+            "top_k": 5,
+            "overlap_count": 1,
+            "overlap_rate": 0.25,
+            "overlap_rate_pct": 25.0,
+            "overlap": [
+              "docs/operations.md"
+            ],
+            "primary_count": 4,
+            "secondary_count": 5
+          },
+          "hits": [
+            {
+              "file_path": ".gitignore",
+              "start_line": 1,
+              "end_line": 2
+            },
+            {
+              "file_path": "README.md",
+              "start_line": 1,
+              "end_line": 6
+            },
+            {
+              "file_path": "config/policy.toml",
+              "start_line": 1,
+              "end_line": 11
+            },
+            {
+              "file_path": "docs/operations.md",
+              "start_line": 1,
+              "end_line": 8
+            },
+            {
+              "file_path": "src/workflow_kit/__init__.py",
+              "start_line": 1,
+              "end_line": 13
+            },
+            {
+              "file_path": "src/workflow_kit/cache.py",
+              "start_line": 1,
+              "end_line": 23
+            },
+            {
+              "file_path": "src/workflow_kit/documents.py",
+              "start_line": 1,
+              "end_line": 23
+            },
+            {
+              "file_path": "src/workflow_kit/metrics.py",
+              "start_line": 1,
+              "end_line": 29
+            },
+            {
+              "file_path": "src/workflow_kit/planner.py",
+              "start_line": 1,
+              "end_line": 21
+            },
+            {
+              "file_path": "tests/conftest.py",
+              "start_line": 1,
+              "end_line": 10
+            },
+            {
+              "file_path": "tests/test_documents.py",
+              "start_line": 1,
+              "end_line": 13
+            },
+            {
+              "file_path": "tests/test_metrics.py",
+              "start_line": 1,
+              "end_line": 19
+            },
+            {
+              "file_path": "tests/test_planner.py",
+              "start_line": 1,
+              "end_line": 11
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+[routing]
+default_lane = "model"
+local_validation = true
+deterministic_budget_ms = 40
+
+[cache]
+stable_prefix_key = "system+tools+schema"
+dynamic_tail_key = "user-request"
+
+[reporting]
+include_failure_category = true

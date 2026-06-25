@@ -1,0 +1,28 @@
+   Compiling agentcheaper v0.1.0 (/workspace/agentcheaper)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.31s
+     Running unittests src/main.rs (target/debug/deps/make_agents_cheaper-0efa6f7c2e40d33f)
+
+running 15 tests
+test tests::analysis_report_distinguishes_successful_only ... ok
+test tests::bad_config_warns_about_cache_unfriendly_settings ... ok
+test tests::canonical_hash_ignores_object_key_order ... ok
+test tests::computes_run_stats ... ok
+test tests::computes_tool_output_reduction ... ok
+test tests::extracts_apply_patch_evidence_diff ... ok
+test tests::extracts_tools_from_object ... ok
+test tests::extracts_unified_diff_evidence_diff_without_counting_headers ... ok
+test tests::finds_direct_breakpoints ... ok
+test tests::good_config_has_no_cache_warnings_when_env_is_present ... ok
+test tests::imports_claude_json_usage ... ok
+test tests::imports_claude_trace_usage ... ok
+test tests::init_experiment_creates_log_scaffold_and_refuses_overwrite ... ok
+test tests::parses_basic_args ... ok
+test tests::parses_new_commands ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests make_agents_cheaper
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

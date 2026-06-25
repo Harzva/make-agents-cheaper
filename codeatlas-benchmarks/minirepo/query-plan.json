@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "description": "Smoke retrieval tasks for CodeAtlas deterministic map/search versus rg_read.",
+  "repos": [
+    {
+      "repo": "toy-agent",
+      "tasks": [
+        {
+          "id": "q01-route-task",
+          "category": "codemap",
+          "query": "route_task",
+          "top_k": 3,
+          "baseline_preference": ["codeatlas", "codeatlas_compact", "rg_read"],
+          "expected_patterns": ["src/toy_agent/router.py"],
+          "codeatlas_content_types": ["code"]
+        },
+        {
+          "id": "q02-validate-patch",
+          "category": "codemap",
+          "query": "validate_patch",
+          "top_k": 3,
+          "baseline_preference": ["codeatlas", "codeatlas_compact", "rg_read"],
+          "expected_patterns": ["src/toy_agent/patching.py", "tests/test_patching.py"],
+          "codeatlas_content_types": ["code"]
+        },
+        {
+          "id": "q03-render-report",
+          "category": "codemap",
+          "query": "render_report",
+          "top_k": 3,
+          "baseline_preference": ["codeatlas", "codeatlas_compact", "rg_read"],
+          "expected_patterns": ["src/toy_agent/reporting.py"],
+          "codeatlas_content_types": ["code"]
+        },
+        {
+          "id": "q04-cache-mode-config",
+          "category": "coderesearch",
+          "query": "cache_mode",
+          "top_k": 3,
+          "baseline_preference": ["codeatlas", "codeatlas_compact", "rg_read"],
+          "expected_patterns": ["config/agent.json", "src/toy_agent/router.py"],
+          "codeatlas_content_types": ["code", "config"]
+        },
+        {
+          "id": "q05-deterministic-offloading-docs",
+          "category": "coderesearch",
+          "query": "deterministic offloading",
+          "top_k": 3,
+          "baseline_preference": ["codeatlas", "codeatlas_compact", "rg_read"],
+          "expected_patterns": ["docs/architecture.md"],
+          "codeatlas_content_types": ["docs"]
+        },
+        {
+          "id": "q06-missing-symbol-negative",
+          "category": "codemap",
+          "query": "missing_symbol_for_negative_case",
+          "top_k": 3,
+          "baseline_preference": ["codeatlas", "codeatlas_compact", "rg_read"],
+          "expected_patterns": ["src/toy_agent/router.py"],
+          "codeatlas_content_types": ["code"]
+        }
+      ]
+    }
+  ]
+}

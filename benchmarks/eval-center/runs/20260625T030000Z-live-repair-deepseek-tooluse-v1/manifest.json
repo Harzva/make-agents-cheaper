@@ -1,0 +1,26 @@
+{
+  "schema": "harzva.agentcheaper.live_repair_matrix_manifest.v1",
+  "runId": "20260625T030000Z-live-repair-deepseek-tooluse-v1",
+  "generatedAt": "2026-06-25T03:39:41+00:00",
+  "runner": "benchmarks/eval-center/scorers/run_live_repair.py",
+  "taskFile": "docs/task-suites/real-coding-ablation-v2.manifest.json",
+  "privateRawRoot": "private/eval-center-live/<run-id>",
+  "matrixShape": {
+    "tasks": [
+      "parser-comment-whitespace",
+      "failing-test-repair"
+    ],
+    "arms": [
+      "full_context",
+      "codeatlas_context"
+    ],
+    "models": [
+      "deepseek-chat"
+    ],
+    "repeats": 1
+  },
+  "perCellMaxBudgetUsd": 1.0,
+  "claudeSettings": "external-settings-file",
+  "claudeBare": true,
+  "effort": "low"
+}

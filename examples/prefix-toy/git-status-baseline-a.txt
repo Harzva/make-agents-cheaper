@@ -1,0 +1,26 @@
+REQUEST
+DYNAMIC GIT STATE
+branch: main
+dirty files:
+- modified README.md
+- modified src/main.rs
+- untracked references/rtk/
+
+STABLE REPO PREFIX
+agent: Claude Code
+model route: mimo-v2.5-pro
+repo: agentcheaper
+rules:
+- keep Codex, Claude Code, MiMo, audit/eval, and skill roles separate
+- never commit raw traces or raw prompts
+- report cached_input_tokens and uncached_input_tokens separately
+- warm-up calls are excluded from measured rows
+- validation and task success must be preserved
+tools:
+- Bash
+- Read
+- Edit
+- ApplyPatch
+- cargo test
+task:
+Add a docs-token-accounting report while preserving existing CLI behavior.

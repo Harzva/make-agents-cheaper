@@ -1,432 +1,275 @@
-# Make Agents Cheaper
+# AgentCheaper
 
-A Rust CLI for improving prompt cache hit rate in coding-agent workflows.
+Make coding agents cheaper without hiding context.
 
-Phase 1 is Codex-first. The longer-term goal is to make the same cache-hit discipline useful for Claude Code, Cursor, custom agent runners, and multi-agent routers.
+AgentCheaper is a CLI and evaluation toolkit for reducing **paid uncached input** in coding-agent workflows. It helps you keep repeated agent context stable, audit prompt-cache friendliness, compact deterministic context, and measure cost, latency, and quality with reproducible scorecards.
 
-The idea is simple:
+> It does not magically delete every token. It makes repeated context easier for official prompt caches to reuse, and moves deterministic parsing, retrieval, compaction, and validation into the harness when safe.
 
-> Do not remove context. Make repeated context cacheable.
+[![License: MIT](https://img.shields.io/badge/license-MIT-16a34a.svg)](LICENSE)
+[![CLI](https://img.shields.io/badge/cli-agentcheaper-2563eb.svg)](#quick-start)
+[![npm](https://img.shields.io/badge/npm-npx%20github%20install-c2410c.svg)](#install)
+[![Scorecard](https://img.shields.io/badge/scorecard-77.15%20boundary-f59e0b.svg)](docs/evidence/agentcheaper-scorecard.json)
 
-## Origin
+## Why
 
-Many researchers with training resources work on the model side: training, architecture, distillation, and serving. Many others work on the inference side: cache, KV cache, batching, kernels, and lower-latency serving. These are still mostly model-layer or serving-layer directions.
-
-This project did not start from "let's make agents cheaper." It started from trying to understand why DeepSeek v4-style systems make tokens cheaper, what cache hit really means, and how this differs from ordinary model use.
-
-At the same time, while building `claude-trace` and `codex-trace` style tooling for agent visualization and explainability, we saw the concrete request payload. A coding-agent request is not just the user's latest message. It is a harness-assembled bundle of stable instructions, tool schemas, repo rules, session state, transport choices, and dynamic task data.
-
-That made the key question practical:
-
-```text
-In the agent era, what can an individual builder do outside the model?
-```
-
-The answer we explore here is small but useful: make the repeated prefix stable and measurable, so prompt cache hit rate can improve without removing context.
-
-## Positioning: Outside The Model
-
-Model-side work such as cheaper training, sparse inference, distillation, batching, and serving optimization makes each model call cheaper by improving the model or inference stack.
-
-`make-agents-cheaper` works outside the model, at the agent harness layer:
-
-```text
-model-side efficiency:
-  make the model cheaper
-
-harness layer:
-  make repeated agent context cheaper to reuse
-```
-
-The tool does not train a model and does not change model weights. It also is not ordinary prompt shortening. It focuses on the agent harness layer: the configuration, request envelope, transport, session route, and stable prompt prefix that wrap every coding-agent call.
-
-The practical rule is:
-
-```text
-Structure your prompt so stable components come first
-and dynamic components come later.
-```
-
-For this project, "prompt" means the full agent harness payload, not just the user's natural-language instruction.
-
-This is why it can later be packaged as a reusable skill. The same cache-hit discipline can be applied by different agents even if their model providers and UI surfaces differ.
-
-## Product Map And Experimental Object
-
-There are three related layers, but they should not be mixed:
-
-- `make-agents-cheaper`: the Rust audit/eval tool. This is the experiment and measurement engine. It fingerprints prompt layers, checks tool schema stability, analyzes cache breakpoints, records token usage, and compares baseline vs cache-friendly runs.
-- `make-agents-cheaper-skill`: the reusable skill packaging layer. A skill turns the method into instructions and runbooks that another agent can apply, but the skill itself is not the primary measurement instrument.
-- `cheapcode` or a future cheaper agent: a possible full agent harness that would own prompt assembly, tools, memory, and routing directly. This is a later product direction, not the current experimental object.
-
-In current experiments, Codex is the development environment used to build the tooling and write the reports. The studied harness is Claude Code, and the backend model/provider in the current setup is MiMo, such as `mimo-v2.5-pro`. The paper should therefore describe the object of study as a Claude Code harness running on a MiMo-compatible model route, with `make-agents-cheaper` used as the audit/eval instrumentation.
-
-So yes: experiments use the audit/eval layer, not the skill layer, as evidence. The skill layer is for reuse and deployment of the same cache-friendly discipline after the method has been made explicit and measurable.
-
-## Why This Can Be Cheap
-
-Coding agents are expensive in long sessions because every turn can resend a large repeated prefix:
+Long coding-agent sessions repeatedly send large stable prefixes:
 
 - system and developer instructions
 - tool definitions and JSON schemas
-- repo rules such as `AGENTS.md`
-- stable project context
-- previous session and conversation identifiers
+- project rules such as `AGENTS.md`
+- stable repo context and skill instructions
+- session and routing metadata
 
-Prompt caching can make that repeated prefix cheaper, but only when the provider sees the same beginning of the request again. The cache is strict: similar text is not enough; the prefix has to stay stable enough to match.
+Prompt caching can make that repeated prefix cheaper, but only if the provider sees the same beginning again. AgentCheaper helps you inspect and improve the parts you can control.
 
-`make-agents-cheaper` helps with the parts a user can control:
-
-- **Stable provider:** do not bounce the same task between providers or upstream keys.
-- **Stable transport:** prefer one agent path for the task, especially Responses API for Codex.
-- **Stable session:** WebSocket mode and session-aware routing make it easier for later turns to land near existing cache.
-- **Stable model settings:** model and reasoning effort changes can create different request buckets.
-- **Stable static context:** keep repeated rules and tool context stable; avoid injecting changing bridge text before it.
-
-The savings come from the provider charging or processing cached input more cheaply than uncached input. This project does not hide context from the agent, truncate important instructions, or rewrite the model's task. It makes the official cache path easier to hit.
-
-The rough mental model is:
-
-```text
-same long prefix + same session route + compatible transport
-  -> higher prompt-cache hit probability
-  -> less repeated prefill work
-  -> lower repeated-input cost and latency
+```mermaid
+flowchart LR
+  A["Baseline agent run"] --> B["Dynamic state appears early"]
+  B --> C["Lower cache reuse"]
+  C --> D["Higher paid uncached input"]
+  E["AgentCheaper run"] --> F["Stable context first"]
+  F --> G["Better cache reuse"]
+  G --> H["Lower paid uncached input"]
+  E --> I["CodeAtlas compact context"]
+  I --> H
+  E --> J["Eval Center scorecard"]
 ```
-
-In other words:
-
-```text
-It reduces paid uncached input, not necessarily total input.
-```
-
-## Pilot Evidence Snapshot
-
-The latest V2 direct-json pilot is intentionally published as mixed/negative evidence, not as a savings claim.
-
-![V2 direct-json pilot chart](docs/figures/v2-direct-json-pilot.svg)
-
-Summary:
-
-- `control-steady`: cache-friendly uncached input was 7,305 vs 8,162 baseline (0.895x), with 3/3 task success on both sides.
-- `dynamic-drift`: cache-friendly uncached input was 13,930 vs 6,470 baseline (2.153x), with 3/3 task success on both sides.
-- Aggregate: cache-friendly uncached input was 21,235 vs 14,632 baseline (1.451x).
-
-So the current V2 pilot does **not** support the primary savings claim. The useful result is methodological: the toolchain preserves the evidence, separates slices, and prevents overclaiming before a larger matrix is run.
-
-See `docs/v2-direct-json-pilot.md` and `docs/data/v2-direct-json-pilot-summary.csv` for the derived, commit-safe data. Raw run logs stay ignored under `runs/`.
-
-## Feature 1: Codex Cache-Hit Audit
-
-Cache-aware routers can improve cache hits in the routing layer. This repository focuses on the missing client-side step:
-
-> Before blaming the router or model, verify that your local Codex config is actually cache-hit friendly.
-
-The bundled Rust CLI is read-only by default. It inspects a Codex `config.toml` and reports:
-
-- whether the configured provider has a stable `base_url`
-- whether `wire_api = "responses"` is set
-- whether WebSocket mode is enabled when you expect long sessions
-- whether `env_key` is configured and present in the current shell
-- whether model and reasoning settings are stable enough for repeat sessions
-- whether the config looks likely to drift between providers or transport modes
-
-It also prints HTTP and WebSocket configuration templates with placeholder router settings. Set `MAKE_AGENTS_CHEAPER_EXPECTED_BASE_URL` when you want the audit to verify a private endpoint without putting that endpoint in source control.
 
 ## Quick Start
 
-Ask Codex:
+Run once with npm/npx from GitHub:
+
+```bash
+npx github:Harzva/make-agents-cheaper --help
+```
+
+Install globally with npm from GitHub:
+
+```bash
+npm i -g github:Harzva/make-agents-cheaper
+agentcheaper --help
+```
+
+Install with Cargo:
+
+```bash
+cargo install --git https://github.com/Harzva/make-agents-cheaper
+agentcheaper --help
+```
+
+Run from source:
+
+```bash
+git clone https://github.com/Harzva/make-agents-cheaper.git
+cd make-agents-cheaper
+cargo run --quiet -- --help
+npm run scorecard
+```
+
+## Install
+
+### npm / npx
+
+GitHub install is supported first:
+
+```bash
+npm i -g github:Harzva/make-agents-cheaper
+```
+
+Then:
+
+```bash
+agentcheaper audit --config ~/.codex/config.toml
+agentcheaper --print-ws-config
+agentcheaper compact-template
+```
+
+One-shot:
+
+```bash
+npx github:Harzva/make-agents-cheaper audit --config ~/.codex/config.toml
+```
+
+The npm package is a small Node wrapper around the Rust CLI. It tries to build the release binary during install. If no prebuilt binary exists, it falls back to `cargo run`. Install Rust from [rustup.rs](https://rustup.rs) when using the GitHub npm route.
+
+### Cargo
+
+```bash
+cargo install --git https://github.com/Harzva/make-agents-cheaper
+```
+
+### Agent Prompt
+
+Paste this into Codex, Claude Code, Cursor, or another coding agent:
 
 ```text
-Use $make-agents-cheaper to inspect my Codex config and tell me whether it is prompt-cache friendly.
+Install AgentCheaper from https://github.com/Harzva/make-agents-cheaper.
+
+Prefer this order:
+1. If npm is available, run: npm i -g github:Harzva/make-agents-cheaper
+2. Verify: agentcheaper --help
+3. If npm install fails but Rust/Cargo is available, run: cargo install --git https://github.com/Harzva/make-agents-cheaper
+4. Run a safe audit only. Do not edit private config unless I explicitly ask.
+5. Report:
+   - install method used
+   - agentcheaper version/help output
+   - whether my Codex or Claude Code setup looks prompt-cache friendly
+   - any recommended config changes as a dry-run
+
+Never print API keys, .env values, access files, cookies, raw chat logs, or private provider traces.
 ```
 
-Or run the CLI directly:
+More copy-paste prompts live in [docs/agent-install-prompts.md](docs/agent-install-prompts.md).
+
+## What You Can Do
+
+### Audit a Codex config
 
 ```bash
-cargo run --quiet
+agentcheaper audit --config ~/.codex/config.toml
 ```
 
-Run explicit Codex config audit:
+The audit checks provider stability, Responses API usage, WebSocket readiness, model setting drift, and prompt-cache friendly defaults. To verify a private router endpoint without committing it:
 
 ```bash
-cargo run --quiet -- audit --config ~/.codex/config.toml
+AGENTCHEAPER_EXPECTED_BASE_URL="https://your-router.example/v1" \
+  agentcheaper audit --config ~/.codex/config.toml
 ```
 
-Print the recommended WebSocket template:
+The legacy variable `MAKE_AGENTS_CHEAPER_EXPECTED_BASE_URL` is still accepted.
+
+### Print cache-friendly templates
 
 ```bash
-cargo run --quiet -- --print-ws-config
+agentcheaper --print-ws-config
+agentcheaper --print-http-config
+agentcheaper compact-template
 ```
 
-Print the simpler HTTP template:
+### Compare baseline vs optimized runs
 
 ```bash
-cargo run --quiet -- --print-http-config
+agentcheaper eval \
+  --baseline examples/baseline.jsonl \
+  --candidate examples/cache-friendly.jsonl
+
+agentcheaper task-report \
+  --baseline examples/baseline.jsonl \
+  --candidate examples/cache-friendly.jsonl
 ```
 
-Inspect a custom config path:
+### Fingerprint prompt layers and tool schemas
 
 ```bash
-cargo run --quiet -- --config /path/to/config.toml
+agentcheaper fingerprint --input layers.json --previous previous-layers.json
+agentcheaper tool-schema --input tools.json --previous previous-tools.json
+agentcheaper breakpoints --input request.json
 ```
 
-## New: Skill / Audit / Eval Commands
+### Use CodeAtlas as the code context engine
 
-These commands are the first executable pieces of the portable cache-hit layer for existing agents.
-
-Fingerprint prompt or harness layers without printing private prompt text:
+CodeAtlas is included as AgentCheaper's code context and retrieval engine:
 
 ```bash
-cargo run --quiet -- fingerprint --input layers.json
-cargo run --quiet -- fingerprint --input current-layers.json --previous previous-layers.json
+python3 -m pip install -e integrations/codeatlas
+python3 -m codeatlas map .
+python3 -m codeatlas search "where is config audited?" . --top-k 5 --json
 ```
 
-Inspect tool schema stability:
+Product direction:
 
 ```bash
-cargo run --quiet -- tool-schema --input tools.json
-cargo run --quiet -- tool-schema --input current-tools.json --previous previous-tools.json
+agentcheaper codeatlas index .
+agentcheaper codeatlas search "where is auth handled?"
 ```
 
-Inspect explicit `cache_control` breakpoint placement:
+The direct `agentcheaper codeatlas` subcommands are planned. The integrated Python CodeAtlas path is available now for researchers and advanced users.
+
+## Evidence
+
+AgentCheaper keeps its evaluation logic in the same product repository so users can inspect the scoring method.
+
+Current public scorecard:
+
+| Line | Score | Status | Evidence |
+| --- | ---: | --- | --- |
+| Prefix Cache | 85.36 | supported narrowly | fixed diagnostic with observable cache accounting |
+| CodeAtlas Retrieval | 60.16 | boundary | retrieval quality signal, cost/latency claims still bounded |
+| Code Repair | 88.00 | supported narrowly | 4/4 DeepSeek-routed Claude Code live repair cells passed |
+| CheapDoc | 78.00 | supported narrowly | compact document representation smoke |
+| Agentic Cost | 72.00 | boundary | MVP combines live prefix-cache accounting and local proxies |
+| Overall | 77.15 | boundary | [scorecard JSON](docs/evidence/agentcheaper-scorecard.json) |
+
+Run scorer self-tests:
 
 ```bash
-cargo run --quiet -- breakpoints --input request.json
+python3 benchmarks/eval-center/scorers/selftest.py
 ```
 
-Compare baseline and cache-friendly benchmark records:
+Rebuild the scorecard:
 
 ```bash
-cargo run --quiet -- eval --baseline baseline.jsonl --candidate cache-friendly.jsonl
+npm run scorecard
 ```
 
-Print per-task token usage:
+Live repair evidence uses a Ponytail-style matrix:
 
-```bash
-cargo run --quiet -- task-report --baseline baseline.jsonl --candidate cache-friendly.jsonl
+```text
+task x arm x model x repeat
 ```
 
-Write paper-facing Markdown tables and interpretation guardrails:
+The first supported narrow slice is:
 
-```bash
-cargo run --quiet -- analysis-report \
-  --baseline baseline.jsonl \
-  --candidate cache-friendly.jsonl \
-  --output runs/exp/analysis-report.md
+```text
+2 code-repair tasks x 2 arms x deepseek-chat x 1 repeat
 ```
 
-Normalize direct Claude Code JSON output into the eval schema:
+It records provider-billed cost, latency, test pass, diff LOC, and unrelated-change guards. Raw provider traces stay private; public artifacts are sanitized metrics, hashes, summaries, and claim boundaries.
 
-```bash
-cargo run --quiet -- claude-json-import \
-  --input runs/exp/raw/claude-json/run-1.json \
-  --run-id run-1 \
-  --task-id docs-token-accounting \
-  --condition cache-friendly \
-  --slice dynamic-drift \
-  --repeat-id 1 \
-  --phase measured \
-  --output runs/exp/cache-friendly.jsonl \
-  --validation-path runs/exp/validation/run-1.txt \
-  --validation-passed true
+## Repository Map
+
+| Path | Role |
+| --- | --- |
+| `src/` | Rust CLI core, upgraded from the earlier `make-agents-cheaper` research tool |
+| `npm/` | Node wrapper for `npm i`, global install, and `npx github:Harzva/make-agents-cheaper` |
+| `integrations/codeatlas/` | CodeAtlas code context and retrieval engine |
+| `benchmarks/eval-center/` | Scorers, schemas, tasks, and public sanitized eval runs |
+| `docs/evidence/` | Scorecards, release evidence, and provider-route notes |
+| `examples/` | Small JSONL examples for baseline vs cache-friendly comparisons |
+
+## Repository Name
+
+This repository is still hosted as `Harzva/make-agents-cheaper` for continuity. The product, CLI, and npm binary are now named **AgentCheaper**:
+
+```text
+AgentCheaper = product CLI + CodeAtlas context engine + eval center + public scorecard
 ```
 
-Optional: if a raw `claude-trace` JSONL file exists, normalize it into the eval schema and request/layer/tool artifacts:
+CodeAtlas remains a named module inside AgentCheaper. DeepSeek CLI and provider API tools are external provider integrations, not vendored secrets or credentials. A future repository rename to `Harzva/agentcheaper` can happen later; current install commands intentionally use `Harzva/make-agents-cheaper`.
 
-```bash
-cargo run --quiet -- trace-import \
-  --input runs/exp/raw/claude-trace/run-1.jsonl \
-  --run-id run-1 \
-  --task-id docs-token-accounting \
-  --condition baseline \
-  --slice dynamic-drift \
-  --repeat-id 1 \
-  --phase measured \
-  --output runs/exp/baseline.jsonl \
-  --artifacts-dir runs/exp \
-  --validation-path runs/exp/validation/run-1.txt \
-  --validation-passed true
-```
+## Safety
 
-The current roadmap uses direct Claude JSON as the default evidence path. It preserves usage/cost/validation accounting, but it cannot prove request-shape facts such as system/tool/message ordering.
+Do not commit:
 
-Compare with provider prices, expressed as USD per million tokens:
+- API keys, cookies, `.env` values, or access files
+- raw Claude Code, Codex, or provider traces
+- private memory stores or raw chat logs
+- machine-specific absolute paths
+- `.claude/settings.*` with credentials
 
-```bash
-cargo run --quiet -- eval \
-  --baseline baseline.jsonl \
-  --candidate cache-friendly.jsonl \
-  --uncached-input-per-mtok <USD> \
-  --cached-input-per-mtok <USD> \
-  --output-per-mtok <USD>
-```
-
-Print a cache-aware compact / reactivation template:
-
-```bash
-cargo run --quiet -- compact-template
-```
-
-The expected JSONL benchmark record format is documented in `docs/evaluation-metrics.md`.
-
-Initialize a reproducible experiment log directory:
-
-```bash
-cargo run --quiet -- init-experiment --dir runs/2026-05-09-claude-mimo-cache
-```
-
-Generate a paired pilot command plan from the V2 task manifest:
-
-```bash
-cargo run --quiet -- pilot-plan \
-  --manifest docs/task-suites/real-coding-ablation-v2.manifest.json \
-  --task docs-token-accounting \
-  --experiment-dir runs/2026-05-09-claude-mimo-real-coding-v2-pilot \
-  --slice dynamic-drift \
-  --repeats 1
-```
-
-Generate the full task-matrix command plan:
-
-```bash
-cargo run --quiet -- matrix-plan \
-  --manifest docs/task-suites/real-coding-ablation-v2.manifest.json \
-  --experiment-dir runs/2026-05-09-claude-mimo-real-coding-v2-full \
-  --repeats 3
-```
-
-Full protocol: `docs/evaluation-protocol.md`.
-
-## Recommended Codex WebSocket Config
-
-Use this when you want stronger long-session continuity:
-
-```toml
-model_provider = "cache_router"
-model = "gpt-5.4"
-model_reasoning_effort = "xhigh"
-plan_mode_reasoning_effort = "xhigh"
-model_reasoning_summary = "none"
-model_verbosity = "medium"
-approval_policy = "never"
-sandbox_mode = "danger-full-access"
-suppress_unstable_features_warning = true
-
-[model_providers.cache_router]
-name = "OpenAI"
-base_url = "https://router.example/v1"
-wire_api = "responses"
-requires_openai_auth = false
-env_key = "CACHE_ROUTER_API_KEY"
-supports_websockets = true
-
-[features]
-responses_websockets_v2 = true
-```
-
-## Recommended Codex HTTP Config
-
-Use this when you prefer a simpler, broadly compatible setup:
-
-```toml
-model_provider = "cache_router"
-model = "gpt-5.4"
-model_reasoning_effort = "xhigh"
-plan_mode_reasoning_effort = "xhigh"
-model_reasoning_summary = "none"
-model_verbosity = "medium"
-approval_policy = "never"
-sandbox_mode = "danger-full-access"
-
-[model_providers.cache_router]
-name = "OpenAI"
-base_url = "https://router.example/v1"
-wire_api = "responses"
-requires_openai_auth = false
-env_key = "CACHE_ROUTER_API_KEY"
-```
-
-## Cheapness Checklist
-
-- Keep static instructions, tool schemas, and repo rules stable.
-- Avoid switching providers, models, or transport modes mid-task.
-- Prefer Responses API for Codex-style workflows.
-- Use WebSocket mode for long interactive sessions when available.
-- Keep session and conversation continuity intact.
-- Put dynamic task details after stable context when you control prompt layout.
-- Do not chase artificial cache metrics by rewriting request semantics.
-
-## What It Does Not Do
-
-- It does not make every token cheap.
-- It does not train or fine-tune a model.
-- It does not cache model outputs or replay old answers.
-- It does not share cache across organizations.
-- It does not mutate `~/.codex/config.toml` unless a future command explicitly implements that and you ask for it.
-- It does not print API keys.
-- It does not claim support for every agent yet; Codex is the first supported target.
+Public evidence should contain only sanitized metrics, hashes, summaries, fixtures, and scorer code.
 
 ## Roadmap
 
-- **Phase 1:** Codex config audit and cache-aware router-friendly templates.
-- **Phase 2:** prefix fingerprinting, tool-schema drift checks, breakpoint analysis, benchmark comparison, and cache-aware compact templates.
-- **Phase 3:** package reusable agent skills for Codex-first workflows, then Claude Code and Cursor cache-friendliness checks where reliable local signals exist.
-- **Phase 4:** router and multi-agent workflow diagnostics.
+- `agentcheaper codex audit`
+- `agentcheaper claude audit`
+- `agentcheaper optimize --target codex --dry-run`
+- `agentcheaper optimize --target claude-code --dry-run`
+- `agentcheaper codeatlas index/search`
+- npm registry release after GitHub install stabilizes
+- prebuilt binaries for npm installs without requiring local Rust
 
-## Technical Report And Evaluation
+## License
 
-- LaTeX report: `paper/main.tex`
-- Evaluation metric spec: `docs/evaluation-metrics.md`
-- Full experiment protocol: `docs/evaluation-protocol.md`
-- Paired ablation runbook: `docs/paired-ablation-runbook.md`
-- First task-suite dataset: `docs/task-suites/claude-cache-ablation-v1.md`
-- Real coding-task suite: `docs/task-suites/real-coding-ablation-v1.md`
-- Phenomena analysis log: `docs/phenomena-analysis.md`
-- MiMo token accounting note: `docs/mimo-token-accounting.md`
-- V2 direct-json pilot snapshot: `docs/v2-direct-json-pilot.md`
-- Long-term task plan: `taskplan/roadmap.md`
-
-The evaluation goal is not to show fewer total tokens. It is to show:
-
-```text
-cached tokens go up
-uncached paid input goes down
-estimated cost goes down
-latency does not regress
-task success does not regress
-```
-
-## Build
-
-```bash
-cargo build --release
-```
-
-The binary will be available at:
-
-```bash
-target/release/make-agents-cheaper
-```
-
-Run validation:
-
-```bash
-cargo test
-```
-
-## Install As A Skill
-
-Ask Codex:
-
-```text
-Install the make-agents-cheaper skill from https://github.com/3873225350/make-agents-cheaper
-```
-
-Or clone/copy this folder into your Codex skills directory as `make-agents-cheaper`.
-
-## Privacy And Safety
-
-Report mode does not write files. It prints only configuration health and hides environment variable values. It never prints API keys.
-
-If you share reports publicly, review local paths and provider names first.
+MIT. See [LICENSE](LICENSE).

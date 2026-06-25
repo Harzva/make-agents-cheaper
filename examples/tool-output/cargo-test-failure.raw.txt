@@ -1,0 +1,40 @@
+   Compiling agentcheaper v0.1.0 (/workspace/agentcheaper)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.28s
+     Running unittests src/main.rs (target/debug/deps/make_agents_cheaper-0efa6f7c2e40d33f)
+
+running 15 tests
+test tests::analysis_report_distinguishes_successful_only ... ok
+test tests::bad_config_warns_about_cache_unfriendly_settings ... ok
+test tests::canonical_hash_ignores_object_key_order ... ok
+test tests::computes_run_stats ... ok
+test tests::computes_tool_output_reduction ... FAILED
+test tests::extracts_apply_patch_evidence_diff ... ok
+test tests::extracts_tools_from_object ... ok
+test tests::extracts_unified_diff_evidence_diff_without_counting_headers ... ok
+test tests::finds_direct_breakpoints ... ok
+test tests::good_config_has_no_cache_warnings_when_env_is_present ... ok
+test tests::imports_claude_json_usage ... ok
+test tests::imports_claude_trace_usage ... ok
+test tests::init_experiment_creates_log_scaffold_and_refuses_overwrite ... ok
+test tests::parses_basic_args ... ok
+test tests::parses_new_commands ... ok
+
+failures:
+
+---- tests::computes_tool_output_reduction stdout ----
+thread 'tests::computes_tool_output_reduction' panicked at src/main.rs:4584:9:
+assertion failed: (savings - 75.0).abs() < 0.000001
+stack backtrace:
+   0: rust_begin_unwind
+   1: core::panicking::panic_fmt
+   2: core::panicking::panic
+   3: make_agents_cheaper::tests::computes_tool_output_reduction
+   4: make_agents_cheaper::tests::computes_tool_output_reduction::{{closure}}
+   5: core::ops::function::FnOnce::call_once
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+failures:
+    tests::computes_tool_output_reduction
+
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+error: test failed, to rerun pass `--bin agentcheaper`

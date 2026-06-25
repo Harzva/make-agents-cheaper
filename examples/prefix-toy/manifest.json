@@ -1,0 +1,29 @@
+{
+  "description": "Toy prefix benchmark fixtures. Baseline puts dynamic state before stable context; cache-friendly puts stable context first and dynamic state later.",
+  "cases": [
+    {
+      "name": "git status before repo rules",
+      "baseline_a": "git-status-baseline-a.txt",
+      "baseline_b": "git-status-baseline-b.txt",
+      "cache_friendly_a": "git-status-cache-friendly-a.txt",
+      "cache_friendly_b": "git-status-cache-friendly-b.txt",
+      "target_gain_ratio": 8.0
+    },
+    {
+      "name": "bridge timestamp before policy",
+      "baseline_a": "timestamp-baseline-a.txt",
+      "baseline_b": "timestamp-baseline-b.txt",
+      "cache_friendly_a": "timestamp-cache-friendly-a.txt",
+      "cache_friendly_b": "timestamp-cache-friendly-b.txt",
+      "target_gain_ratio": 10.0
+    },
+    {
+      "name": "IDE diagnostics before tools",
+      "baseline_a": "diagnostics-baseline-a.txt",
+      "baseline_b": "diagnostics-baseline-b.txt",
+      "cache_friendly_a": "diagnostics-cache-friendly-a.txt",
+      "cache_friendly_b": "diagnostics-cache-friendly-b.txt",
+      "target_gain_ratio": 10.0
+    }
+  ]
+}

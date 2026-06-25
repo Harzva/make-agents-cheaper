@@ -98,6 +98,20 @@ Keep these fixed across baseline and cache-friendly runs:
 
 If any fixed variable changes, record it in `notes.md`.
 
+## Generation Settings Control
+
+For provider-level ablations, set generation randomness explicitly when the harness exposes it:
+
+```text
+temperature: 0 or the lowest deterministic setting supported
+top_p: fixed
+max_output_tokens: fixed or recorded
+reasoning effort / budget: fixed
+seed: fixed if the provider supports it
+```
+
+This is not required for the no-model toy benchmarks, because they compare request shape or tool-output text directly. It matters for live Claude Code / MiMo runs because different sampling paths can change tool choices, output length, and turns to completion. If Claude Code or a provider route does not expose a temperature control, record `temperature: default/not observable` and keep the remaining variables fixed.
+
 ## Conditions
 
 Baseline:

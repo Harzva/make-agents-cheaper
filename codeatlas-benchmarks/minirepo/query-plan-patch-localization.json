@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "description": "Deterministic patch-localization tasks. Each task is a bug or change request and the expected patterns are files that should be in the edit context.",
+  "repos": [
+    {
+      "repo": "toy-agent",
+      "tasks": [
+        {
+          "id": "patch01-unknown-block-validation",
+          "category": "patch_localization",
+          "query": "bug: replace text patches with an unknown block id must be rejected before applying the edit",
+          "top_k": 5,
+          "baseline_preference": [
+            "codeatlas",
+            "codeatlas_compact",
+            "rg_terms",
+            "full_context"
+          ],
+          "expected_patterns": [
+            "src/toy_agent/patching.py",
+            "tests/test_patching.py"
+          ],
+          "codeatlas_content_types": [
+            "code",
+            "docs",
+            "config"
+          ]
+        },
+        {
+          "id": "patch02-cache-mode-routing",
+          "category": "patch_localization",
+          "query": "bug: search render and patch tasks should stay in the harness only when stable prefix cache mode is configured",
+          "top_k": 5,
+          "baseline_preference": [
+            "codeatlas",
+            "codeatlas_compact",
+            "rg_terms",
+            "full_context"
+          ],
+          "expected_patterns": [
+            "src/toy_agent/router.py",
+            "config/agent.json"
+          ],
+          "codeatlas_content_types": [
+            "code",
+            "docs",
+            "config"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "workflow-kit",
+      "tasks": [
+        {
+          "id": "patch03-local-validation-lane",
+          "category": "patch_localization",
+          "query": "bug: validation work is routed to the model even though local validation is enabled and deterministic budget is available",
+          "top_k": 5,
+          "baseline_preference": [
+            "codeatlas",
+            "codeatlas_compact",
+            "rg_terms",
+            "full_context"
+          ],
+          "expected_patterns": [
+            "src/workflow_kit/planner.py",
+            "config/policy.toml",
+            "tests/test_planner.py"
+          ],
+          "codeatlas_content_types": [
+            "code",
+            "docs",
+            "config"
+          ]
+        },
+        {
+          "id": "patch04-jsonl-failure-category",
+          "category": "patch_localization",
+          "query": "bug: exported JSONL metric rows drop the failure category for unsuccessful benchmark records",
+          "top_k": 5,
+          "baseline_preference": [
+            "codeatlas",
+            "codeatlas_compact",
+            "rg_terms",
+            "full_context"
+          ],
+          "expected_patterns": [
+            "src/workflow_kit/metrics.py",
+            "tests/test_metrics.py"
+          ],
+          "codeatlas_content_types": [
+            "code",
+            "docs",
+            "config"
+          ]
+        },
+        {
+          "id": "patch05-document-block-guard",
+          "category": "patch_localization",
+          "query": "bug: document replacement accepts an unknown block id instead of raising an error and keeping patch validation deterministic",
+          "top_k": 5,
+          "baseline_preference": [
+            "codeatlas",
+            "codeatlas_compact",
+            "rg_terms",
+            "full_context"
+          ],
+          "expected_patterns": [
+            "src/workflow_kit/documents.py",
+            "tests/test_documents.py"
+          ],
+          "codeatlas_content_types": [
+            "code",
+            "docs",
+            "config"
+          ]
+        }
+      ]
+    }
+  ]
+}
