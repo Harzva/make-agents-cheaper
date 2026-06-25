@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "benchmark": "codeatlas-index-build-latency",
+  "summary": {
+    "repo_build_entries": 7,
+    "total_tasks_covered": 28,
+    "mean_map_elapsed_ms": 142.85714285714286,
+    "median_map_elapsed_ms": 142.0,
+    "max_map_elapsed_ms": 155.0,
+    "mean_amortized_map_elapsed_per_task_ms": 40.892857142857146,
+    "claim_boundary": "Map/index build time is measured once per repo per benchmark run and should be amortized separately from query latency."
+  },
+  "by_slice": [
+    {
+      "slice": "exact_symbol",
+      "repo_count": 1,
+      "task_count": 6,
+      "mean_map_elapsed_ms": 130.0,
+      "median_map_elapsed_ms": 130.0,
+      "max_map_elapsed_ms": 130.0,
+      "mean_amortized_map_elapsed_per_task_ms": 21.666666666666668
+    },
+    {
+      "slice": "find_related",
+      "repo_count": 2,
+      "task_count": 7,
+      "mean_map_elapsed_ms": 143.0,
+      "median_map_elapsed_ms": 143.0,
+      "max_map_elapsed_ms": 145.0,
+      "mean_amortized_map_elapsed_per_task_ms": 41.79166666666667
+    },
+    {
+      "slice": "natural_language",
+      "repo_count": 2,
+      "task_count": 10,
+      "mean_map_elapsed_ms": 146.5,
+      "median_map_elapsed_ms": 146.5,
+      "max_map_elapsed_ms": 155.0,
+      "mean_amortized_map_elapsed_per_task_ms": 30.166666666666664
+    },
+    {
+      "slice": "patch_localization",
+      "repo_count": 2,
+      "task_count": 5,
+      "mean_map_elapsed_ms": 145.5,
+      "median_map_elapsed_ms": 145.5,
+      "max_map_elapsed_ms": 149.0,
+      "mean_amortized_map_elapsed_per_task_ms": 60.33333333333333
+    }
+  ],
+  "repo_entries": [
+    {
+      "slice": "exact_symbol",
+      "repo": "toy-agent",
+      "task_count": 6,
+      "repo_file_count": 9,
+      "map_status": "ok",
+      "map_elapsed_ms": 130,
+      "map_elapsed_per_task_amortized_ms": 21.666666666666668,
+      "source_result": "codeatlas-benchmarks/minirepo/results/minirepo-ablation.json"
+    },
+    {
+      "slice": "natural_language",
+      "repo": "toy-agent",
+      "task_count": 6,
+      "repo_file_count": 9,
+      "map_status": "ok",
+      "map_elapsed_ms": 155,
+      "map_elapsed_per_task_amortized_ms": 25.833333333333332,
+      "source_result": "codeatlas-benchmarks/minirepo/results/minirepo-natural-language-ablation.json"
+    },
+    {
+      "slice": "natural_language",
+      "repo": "workflow-kit",
+      "task_count": 4,
+      "repo_file_count": 13,
+      "map_status": "ok",
+      "map_elapsed_ms": 138,
+      "map_elapsed_per_task_amortized_ms": 34.5,
+      "source_result": "codeatlas-benchmarks/minirepo/results/minirepo-natural-language-ablation.json"
+    },
+    {
+      "slice": "find_related",
+      "repo": "toy-agent",
+      "task_count": 4,
+      "repo_file_count": 9,
+      "map_status": "ok",
+      "map_elapsed_ms": 141,
+      "map_elapsed_per_task_amortized_ms": 35.25,
+      "source_result": "codeatlas-benchmarks/minirepo/results/minirepo-related-ablation.json"
+    },
+    {
+      "slice": "find_related",
+      "repo": "workflow-kit",
+      "task_count": 3,
+      "repo_file_count": 13,
+      "map_status": "ok",
+      "map_elapsed_ms": 145,
+      "map_elapsed_per_task_amortized_ms": 48.333333333333336,
+      "source_result": "codeatlas-benchmarks/minirepo/results/minirepo-related-ablation.json"
+    },
+    {
+      "slice": "patch_localization",
+      "repo": "toy-agent",
+      "task_count": 2,
+      "repo_file_count": 9,
+      "map_status": "ok",
+      "map_elapsed_ms": 142,
+      "map_elapsed_per_task_amortized_ms": 71.0,
+      "source_result": "codeatlas-benchmarks/minirepo/results/minirepo-patch-localization-ablation.json"
+    },
+    {
+      "slice": "patch_localization",
+      "repo": "workflow-kit",
+      "task_count": 3,
+      "repo_file_count": 13,
+      "map_status": "ok",
+      "map_elapsed_ms": 149,
+      "map_elapsed_per_task_amortized_ms": 49.666666666666664,
+      "source_result": "codeatlas-benchmarks/minirepo/results/minirepo-patch-localization-ablation.json"
+    }
+  ]
+}

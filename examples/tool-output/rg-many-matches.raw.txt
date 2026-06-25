@@ -1,0 +1,32 @@
+src/main.rs:199:fn main() {
+src/main.rs:343:fn print_error(message: String) -> i32 {
+src/main.rs:348:fn print_help() {
+src/main.rs:407:fn parse_args<I>(args: I) -> Result<Command, String>
+src/main.rs:542:fn reject_extra(args: &[String], command: Command) -> Result<Command, String> {
+src/main.rs:550:fn one_path_arg(args: &[String], flag: &str) -> Result<PathBuf, String> {
+src/main.rs:558:fn required_path(args: &[String], flag: &str) -> Result<PathBuf, String> {
+src/main.rs:562:fn required_string(args: &[String], flag: &str) -> Result<String, String> {
+src/main.rs:566:fn option_path(args: &[String], flag: &str) -> Result<Option<PathBuf>, String> {
+src/main.rs:587:fn option_string(args: &[String], flag: &str) -> Result<Option<String>, String> {
+src/main.rs:608:fn option_u64(args: &[String], flag: &str) -> Result<Option<u64>, String> {
+src/main.rs:617:fn option_bool(args: &[String], flag: &str) -> Result<Option<bool>, String> {
+src/main.rs:626:fn price_config_from_args(args: &[String]) -> Result<Option<PriceConfig>, String> {
+src/main.rs:651:fn option_f64(args: &[String], flag: &str) -> Result<Option<f64>, String> {
+src/main.rs:660:fn default_config_path() -> PathBuf {
+src/main.rs:670:fn run_config_report(path: &Path) -> Result<i32, String> {
+src/main.rs:742:fn analyze_config(doc: Option<&TomlValue>, env_lookup: &dyn Fn(&str) -> bool) -> Vec<Finding> {
+src/main.rs:889:fn print_findings(findings: &[Finding]) {
+src/main.rs:948:fn run_fingerprint_report(input: &Path, previous: Option<&Path>) -> Result<i32, String> {
+src/main.rs:1010:fn run_tool_schema_report(input: &Path, previous: Option<&Path>) -> Result<i32, String> {
+src/main.rs:1078:fn run_breakpoint_report(input: &Path) -> Result<i32, String> {
+src/main.rs:1140:fn run_analysis_report(
+src/main.rs:1165:fn analysis_report_markdown(
+src/main.rs:1335:fn successful_records(records: &[RunRecord]) -> Vec<RunRecord> {
+src/main.rs:1344:fn push_analysis_row(
+src/main.rs:1372:fn push_quality_gate(report: &mut String, baseline: &RunStats, candidate: &RunStats) {
+src/main.rs:1385:fn push_behavioral_diagnostics(
+src/main.rs:1458:fn display_behavior_note(note: &BehaviorNote) -> String {
+src/main.rs:1482:fn run_trace_import(options: TraceImportOptions<'_>) -> Result<i32, String> {
+src/main.rs:1639:fn run_claude_json_import(options: ClaudeJsonImportOptions<'_>) -> Result<i32, String> {
+src/main.rs:1769:fn run_evidence_diff(input: &Path, output: Option<&Path>) -> Result<i32, String> {
+src/main.rs:1787:fn extract_evidence_diffs(events: &[JsonValue]) -> Vec<CodeChange> {

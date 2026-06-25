@@ -1,0 +1,41 @@
+On branch main
+Your branch is up to date with 'origin/main'.
+
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+        modified:   README.md
+        modified:   src/main.rs
+        new file:   docs/data/tool-output-toy-benchmark-summary.csv
+        new file:   docs/figures/tool-output-toy-benchmark.svg
+        new file:   docs/tool-output-toy-benchmark.md
+        new file:   examples/tool-output/manifest.json
+        new file:   examples/tool-output/git-status.raw.txt
+        new file:   examples/tool-output/git-status.compact.txt
+        new file:   examples/tool-output/cargo-test-success.raw.txt
+        new file:   examples/tool-output/cargo-test-success.compact.txt
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+        modified:   references/claude-code-hooks-github-repos.md
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        references/agentcheaper.code-workspace
+        references/rtk/.git/HEAD
+        references/rtk/.git/config
+        references/rtk/.git/index
+        references/rtk/README.md
+        references/rtk/README_zh.md
+        references/rtk/Cargo.lock
+        references/rtk/Cargo.toml
+        references/rtk/hooks/claude/README.md
+        references/rtk/hooks/claude/rtk-rewrite.sh
+        references/rtk/hooks/codex/README.md
+        references/rtk/hooks/codex/rtk-awareness.md
+        references/rtk/scripts/benchmark/lib/test.ts
+        references/rtk/scripts/benchmark/lib/report.ts
+        references/rtk/tests/fixtures/gradlew_build_raw.txt
+        references/rtk/tests/fixtures/gradlew_test_failed_raw.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")

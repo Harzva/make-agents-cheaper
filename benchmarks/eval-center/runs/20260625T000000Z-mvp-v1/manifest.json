@@ -1,0 +1,9 @@
+{
+  "schema": "harzva.agentcheaper.mvp_run.v1",
+  "runId": "20260625T000000Z-mvp-v1",
+  "generatedAt": "2026-06-25T02:52:35+00:00",
+  "runner": "benchmarks/eval-center/scorers/run_mvp.py",
+  "taskFile": "benchmarks/eval-center/tasks/mvp-v1.json",
+  "noModelReplay": true,
+  "cellCount": 11
+}

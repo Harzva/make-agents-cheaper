@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+<head>
+  <title>Agent Cost Note</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+  <nav class="site-nav" data-track="docs-nav">
+    <a href="/">Home</a>
+    <a href="/docs">Docs</a>
+  </nav>
+  <main class="doc-shell mx-auto px-6 py-10">
+    <article class="prose" data-doc-id="agent-cost-note">
+      <h1>Agent Cost Note</h1>
+      <p>Agent systems often send verbose context to the model even when much of that context has deterministic structure.</p>
+      <p>The key idea is not to make the model intrinsically faster. The key idea is to reduce the amount of structure the model must read or write.</p>
+      <p>For document workflows, the harness can keep a JSON AST, extract a compact block view, ask the model for a small patch, and render HTML locally.</p>
+      <p>This should be evaluated with token counts, latency, patch validity, render fidelity, and task success.</p>
+    </article>
+  </main>
+  <script src="/assets/docs.js"></script>
+</body>
+</html>

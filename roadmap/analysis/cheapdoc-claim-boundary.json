@@ -1,0 +1,96 @@
+{
+  "schema": "agentcheaper.cheapdoc_claim_boundary.v1",
+  "evidence_status": "deterministic_representation_supported_model_loop_sanity_only",
+  "external_provider_model_loop_status": "missing",
+  "larger_fixture_status": "deferred",
+  "supported_claims": [
+    "Compact document views plus structured id-based patches can reduce representation tokens versus raw HTML/Markdown in the minidoc deterministic smoke.",
+    "Patch validity is measured locally on a small fixture set (2/3 structured patches valid).",
+    "Model-loop evaluator, adapter, runner, and wrapper template plumbing passes sanity checks."
+  ],
+  "unsupported_claims": [
+    "Model edit quality improvement from external-provider model-in-the-loop measurement.",
+    "External-provider model-in-the-loop success on cheapdoc tasks.",
+    "Broad HTML/Markdown token superiority beyond the minidoc deterministic smoke.",
+    "Broad latency or cost savings from cheapdoc in production-like settings.",
+    "Larger fixture or task-family coverage beyond paragraph replacement."
+  ],
+  "required_paper_wording": [
+    "Results are from a deterministic representation smoke with two fixtures and three patch tasks.",
+    "Token ratios use regex_proxy_v0 and optional tiktoken:o200k_base provider counts, not live provider billing.",
+    "Patch validity is measured locally, not by an external model.",
+    "Model-loop results are sanity/format checks only; external-provider model-in-the-loop edit evidence is still pending."
+  ],
+  "deferral_reasons": [
+    "External-provider model-in-the-loop edit measurement requires live provider integration and is not yet implemented.",
+    "Larger fixtures and task families beyond paragraph replacement are deferred.",
+    "Current evidence covers only the minidoc deterministic representation smoke."
+  ],
+  "negative_or_boundary_evidence": [
+    {
+      "metric": "patch_validity",
+      "value": "2 / 3 structured patches valid",
+      "note": "Invalid structured edits remain in the denominator; this is local patch validity, not model edit quality."
+    },
+    {
+      "metric": "model_loop_evidence_level",
+      "value": "sanity_only_not_model_evidence",
+      "note": "Evaluator, adapter, runner, and wrapper outputs are sanity/format checks only."
+    },
+    {
+      "metric": "external_provider_model_loop_status",
+      "value": "missing",
+      "note": "No external-provider model-in-the-loop edit measurement is included in the public evidence package."
+    },
+    {
+      "metric": "larger_fixture_status",
+      "value": "deferred",
+      "note": "Current evidence covers two minidoc fixtures and paragraph replacement tasks only."
+    }
+  ],
+  "evidence_artifacts": [
+    "cheapdoc/benchmarks/minidoc/results/minidoc-summary.json",
+    "cheapdoc/benchmarks/minidoc/results/minidoc-summary.md",
+    "cheapdoc/benchmarks/minidoc/model-loop/prompts/minidoc-model-edit-prompts.jsonl",
+    "cheapdoc/benchmarks/minidoc/model-loop/results/oracle-sanity-eval.json",
+    "cheapdoc/benchmarks/minidoc/model-loop/results/oracle-sanity-eval.md",
+    "cheapdoc/benchmarks/minidoc/model-loop/results/provider-export-sanitized-normalized.jsonl",
+    "cheapdoc/benchmarks/minidoc/model-loop/results/provider-export-sanitized-normalized.summary.json",
+    "cheapdoc/benchmarks/minidoc/model-loop/results/provider-export-sanitized-normalized.summary.md",
+    "cheapdoc/benchmarks/minidoc/model-loop/results/runner-echo-sanity-normalized.jsonl",
+    "cheapdoc/benchmarks/minidoc/model-loop/results/runner-echo-sanity-normalized.summary.json",
+    "cheapdoc/benchmarks/minidoc/model-loop/results/runner-echo-sanity-normalized.summary.md",
+    "cheapdoc/benchmarks/minidoc/model-loop/examples/provider_wrapper_template.py",
+    "cheapdoc/benchmarks/minidoc/model-loop/results/template-wrapper-sanity-normalized.jsonl",
+    "cheapdoc/benchmarks/minidoc/model-loop/results/template-wrapper-sanity-normalized.summary.json",
+    "cheapdoc/benchmarks/minidoc/model-loop/results/template-wrapper-sanity-normalized.summary.md"
+  ],
+  "metrics": {
+    "fixtures": 2,
+    "tasks": 3,
+    "valid_patches": 2,
+    "patch_validity": 0.6666666666666666,
+    "mean_candidate_vs_raw_html_ratio": 0.2168,
+    "mean_candidate_vs_markdown_ratio": 0.6784,
+    "token_counter": "regex_proxy_v0",
+    "provider_token_counter": "tiktoken:o200k_base",
+    "mean_candidate_vs_raw_html_provider_ratio": 0.2081,
+    "mean_candidate_vs_markdown_provider_ratio": 0.5594,
+    "mean_patch_ms": 0.0081,
+    "model_loop_evidence_level": "sanity_only_not_model_evidence",
+    "provider_export_adapter_rows": 4,
+    "provider_export_adapter_skipped": 0,
+    "private_runner_echo_rows": 4,
+    "private_runner_echo_skipped": 0,
+    "provider_wrapper_template_rows": 4,
+    "provider_wrapper_template_skipped": 0,
+    "quality_gate": "2 / 3 structured patches valid"
+  },
+  "summary": {
+    "claim_boundary_ready": true,
+    "edit_quality_claim_allowed": false,
+    "external_provider_model_loop_complete": false,
+    "larger_fixture_complete": false,
+    "interpretation": "This report closes the claim-boundary documentation for the cheapdoc evidence line. It confirms that deterministic representation smoke evidence exists with local patch validity and model-loop plumbing sanity, but it does not close external-provider model-in-the-loop edit evidence or larger fixture coverage. The paper should use narrow wording tied to the minidoc deterministic smoke artifacts."
+  }
+}

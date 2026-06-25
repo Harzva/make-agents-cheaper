@@ -1,0 +1,5 @@
+case,raw_bytes,compact_bytes,raw_est_tokens,compact_est_tokens,savings_pct,target_savings_pct,status
+git status dirty repo,1806,296,452,74,83.61,70,PASS
+cargo test success,1320,104,330,26,92.12,80,PASS
+cargo test failure,1864,189,466,48,89.86,80,PASS
+rg many matches,2546,174,637,44,93.17,75,PASS

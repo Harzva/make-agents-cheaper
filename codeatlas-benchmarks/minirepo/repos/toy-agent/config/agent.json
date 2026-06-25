@@ -1,0 +1,5 @@
+{
+  "name": "toy-agent",
+  "cache_mode": "stable-prefix",
+  "deterministic_tools": ["route_task", "validate_patch", "render_report"]
+}

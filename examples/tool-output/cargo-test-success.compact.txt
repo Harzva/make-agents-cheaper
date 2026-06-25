@@ -1,0 +1,4 @@
+cargo test: PASS
+unit: 15 passed, 0 failed
+doc: 0 passed, 0 failed
+duration: compile 0.31s, tests 0.01s

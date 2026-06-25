@@ -1,0 +1,183 @@
+{
+  "deferral_reasons": [
+    "Model-in-the-loop repair checks are not implemented yet.",
+    "Current ranking loses to rg_terms on multiple natural-language and patch-localization quality/cost metrics.",
+    "Local map/query overhead remains visible and index build time must be amortized per repository."
+  ],
+  "evidence_artifacts": [
+    "codeatlas-benchmarks/minirepo/results/minirepo-ablation.json",
+    "codeatlas-benchmarks/minirepo/results/minirepo-analysis.md",
+    "codeatlas-benchmarks/minirepo/results/minirepo-failure-taxonomy.json",
+    "codeatlas-benchmarks/minirepo/results/minirepo-failure-taxonomy.md",
+    "codeatlas-benchmarks/minirepo/results/minirepo-index-summary.json",
+    "codeatlas-benchmarks/minirepo/results/minirepo-index-summary.md",
+    "codeatlas-benchmarks/minirepo/results/minirepo-natural-language-ablation.json",
+    "codeatlas-benchmarks/minirepo/results/minirepo-natural-language-analysis.md",
+    "codeatlas-benchmarks/minirepo/results/minirepo-patch-localization-ablation.json",
+    "codeatlas-benchmarks/minirepo/results/minirepo-patch-localization-analysis.md",
+    "codeatlas-benchmarks/minirepo/results/minirepo-related-ablation.json",
+    "codeatlas-benchmarks/minirepo/results/minirepo-related-analysis.md"
+  ],
+  "evidence_status": "boundary_negative_with_find_related_quality_signal",
+  "metrics": {
+    "claim_boundary": "Relation-aware CodeAtlas improves expanded find-related precision/recall, but natural-language and patch-localization still trail lexical baselines on recall/cost; index build time is reported separately and amortized per repo.",
+    "dominant_failure_labels": [
+      {
+        "count": 24,
+        "label": "serialization_overhead_after_compaction"
+      },
+      {
+        "count": 19,
+        "label": "local_index_query_overhead"
+      },
+      {
+        "count": 18,
+        "label": "over_retrieval"
+      },
+      {
+        "count": 13,
+        "label": "lexical_baseline_cleaner_ranking"
+      },
+      {
+        "count": 12,
+        "label": "under_retrieval"
+      },
+      {
+        "count": 5,
+        "label": "missing_implementation"
+      }
+    ],
+    "exact_codeatlas_compact_tokens": 112.0,
+    "exact_codeatlas_elapsed_ms": 137.33333333333334,
+    "exact_codeatlas_precision": 0.4166666666666667,
+    "exact_codeatlas_recall": 0.5833333333333334,
+    "exact_codeatlas_tokens": 314.1666666666667,
+    "exact_completed": 6,
+    "exact_rg_elapsed_ms": 14.0,
+    "exact_rg_recall": 0.8333333333333334,
+    "exact_rg_tokens": 113.5,
+    "exact_tasks": 6,
+    "failure_taxonomy_entries": 28,
+    "find_related": {
+      "codeatlas_related_compact_mean_elapsed_ms": 136.71428571428572,
+      "codeatlas_related_compact_mean_estimated_tokens": 352.2857142857143,
+      "codeatlas_related_compact_mean_precision_at_k": 0.4,
+      "codeatlas_related_compact_mean_recall_at_k": 0.9285714285714286,
+      "codeatlas_related_mean_elapsed_ms": 137.14285714285714,
+      "codeatlas_related_mean_estimated_tokens": 1786.142857142857,
+      "codeatlas_related_mean_precision_at_k": 0.4,
+      "codeatlas_related_mean_recall_at_k": 0.9285714285714286,
+      "completed": 7,
+      "rg_terms_mean_elapsed_ms": 110.0,
+      "rg_terms_mean_estimated_tokens": 166.71428571428572,
+      "rg_terms_mean_precision_at_k": 0.3,
+      "rg_terms_mean_recall_at_k": 0.8095238095238095,
+      "tasks": 7
+    },
+    "index_build": {
+      "claim_boundary": "Map/index build time is measured once per repo per benchmark run and should be amortized separately from query latency.",
+      "max_map_elapsed_ms": 155.0,
+      "mean_amortized_map_elapsed_per_task_ms": 40.892857142857146,
+      "mean_map_elapsed_ms": 142.85714285714286,
+      "median_map_elapsed_ms": 142.0,
+      "repo_build_entries": 7,
+      "total_tasks_covered": 28
+    },
+    "natural_language": {
+      "codeatlas_compact_mean_elapsed_ms": 138.8,
+      "codeatlas_compact_mean_estimated_tokens": 200.9,
+      "codeatlas_compact_mean_precision_at_k": 0.35,
+      "codeatlas_compact_mean_recall_at_k": 0.7,
+      "codeatlas_mean_elapsed_ms": 144.8,
+      "codeatlas_mean_estimated_tokens": 708.6,
+      "codeatlas_mean_precision_at_k": 0.35,
+      "codeatlas_mean_recall_at_k": 0.7,
+      "completed": 10,
+      "rg_mean_elapsed_ms": 13.5,
+      "rg_mean_estimated_tokens": 0.0,
+      "rg_mean_precision_at_k": 0.0,
+      "rg_mean_recall_at_k": 0.0,
+      "rg_terms_mean_elapsed_ms": 123.0,
+      "rg_terms_mean_estimated_tokens": 110.8,
+      "rg_terms_mean_precision_at_k": 0.5333333333333333,
+      "rg_terms_mean_recall_at_k": 0.95,
+      "tasks": 10
+    },
+    "paper_decision": "CodeAtlas remains boundary-only for cost/latency; relation-aware find-related is a retrieval-quality positive signal.",
+    "patch_localization": {
+      "codeatlas_compact_mean_elapsed_ms": 140.8,
+      "codeatlas_compact_mean_estimated_tokens": 320.4,
+      "codeatlas_compact_mean_precision_at_k": 0.39,
+      "codeatlas_compact_mean_recall_at_k": 0.8,
+      "codeatlas_mean_elapsed_ms": 143.4,
+      "codeatlas_mean_estimated_tokens": 1184.2,
+      "codeatlas_mean_precision_at_k": 0.39,
+      "codeatlas_mean_recall_at_k": 0.8,
+      "completed": 5,
+      "full_context_mean_elapsed_ms": 2.0,
+      "full_context_mean_estimated_tokens": 1207.8,
+      "full_context_mean_precision_at_k": 0.19658119658119658,
+      "full_context_mean_recall_at_k": 1.0,
+      "rg_terms_mean_elapsed_ms": 161.4,
+      "rg_terms_mean_estimated_tokens": 157.2,
+      "rg_terms_mean_precision_at_k": 0.56,
+      "rg_terms_mean_recall_at_k": 1.0,
+      "tasks": 5
+    },
+    "quality_gate": "exact 6 / 6; NL 10 / 10; related 7 / 7; patch 5 / 5; taxonomy 28 entries; index 7 repo-builds"
+  },
+  "model_in_loop_repair_status": "missing",
+  "negative_or_boundary_evidence": [
+    {
+      "note": "rg_read is faster and higher-recall in the small exact-symbol fixture.",
+      "slice": "exact_symbol",
+      "status": "mixed_negative"
+    },
+    {
+      "note": "compact CodeAtlas trails rg_terms on precision, recall, latency, and token proxy.",
+      "slice": "natural_language",
+      "status": "negative_boundary"
+    },
+    {
+      "note": "relation-aware retrieval improves precision/recall but trails rg_terms on compact tokens and latency.",
+      "slice": "find_related",
+      "status": "retrieval_quality_positive_cost_boundary"
+    },
+    {
+      "note": "rg_terms reaches full recall with lower returned-token proxy.",
+      "slice": "patch_localization",
+      "status": "negative_boundary"
+    },
+    {
+      "note": "No model-in-the-loop agent repair check is included yet.",
+      "slice": "model_in_loop_repair",
+      "status": "missing"
+    }
+  ],
+  "required_paper_wording": [
+    "CodeAtlas is boundary/negative evidence for cost and latency under the current expanded slices.",
+    "The positive result is limited to relation-aware find-related retrieval quality, not returned-token or latency savings.",
+    "Natural-language and patch-localization slices should be described as negative or boundary cases.",
+    "Model-in-the-loop repair remains future work until measured with an agent repair harness."
+  ],
+  "schema": "agentcheaper.codeatlas_claim_boundary.v1",
+  "summary": {
+    "claim_boundary_ready": true,
+    "cost_latency_positive_claim_allowed": false,
+    "interpretation": "This report closes the claim-boundary documentation for CodeAtlas. Current evidence supports only a narrow find-related retrieval-quality signal; cost, returned-token, and latency claims remain boundary/negative, and model-in-the-loop repair evidence is still missing.",
+    "model_in_loop_repair_complete": false,
+    "retrieval_quality_positive_claim_allowed": true
+  },
+  "supported_claims": [
+    "Relation-aware find-related retrieval has a retrieval-quality positive signal in the expanded toy slices.",
+    "CodeAtlas compact output reduces serialization overhead relative to uncompact CodeAtlas outputs.",
+    "Index/build latency is measured and should be amortized separately from query latency."
+  ],
+  "unsupported_claims": [
+    "Positive returned-token or cost savings versus the strongest lexical baselines.",
+    "Positive query-latency savings versus rg-based baselines.",
+    "Natural-language implementation discovery superiority over rg_terms.",
+    "Patch-localization superiority over rg_terms or broad-context baselines.",
+    "Model-in-the-loop repair success using CodeAtlas context."
+  ]
+}

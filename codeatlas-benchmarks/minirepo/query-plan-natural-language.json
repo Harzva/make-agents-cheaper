@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "description": "Natural-language implementation-discovery tasks for the first expanded CodeAtlas retrieval slice. Queries avoid exact function names and file names.",
+  "repos": [
+    {
+      "repo": "toy-agent",
+      "tasks": [
+        {
+          "id": "nl01-harness-routing-decision",
+          "category": "natural_language",
+          "query": "choose whether a task should run in the harness or be sent to the model",
+          "top_k": 3,
+          "baseline_preference": [
+            "codeatlas",
+            "codeatlas_compact",
+            "rg_terms",
+            "rg_read"
+          ],
+          "expected_patterns": [
+            "src/toy_agent/router.py"
+          ],
+          "codeatlas_content_types": [
+            "code",
+            "docs"
+          ]
+        },
+        {
+          "id": "nl02-document-edit-validation",
+          "category": "natural_language",
+          "query": "check that a document edit points at an existing block and provides replacement text",
+          "top_k": 3,
+          "baseline_preference": [
+            "codeatlas",
+            "codeatlas_compact",
+            "rg_terms",
+            "rg_read"
+          ],
+          "expected_patterns": [
+            "src/toy_agent/patching.py",
+            "tests/test_patching.py"
+          ],
+          "codeatlas_content_types": [
+            "code"
+          ]
+        },
+        {
+          "id": "nl03-markdown-metrics-table",
+          "category": "natural_language",
+          "query": "produce a markdown benchmark table from rows of task status and token counts",
+          "top_k": 3,
+          "baseline_preference": [
+            "codeatlas",
+            "codeatlas_compact",
+            "rg_terms",
+            "rg_read"
+          ],
+          "expected_patterns": [
+            "src/toy_agent/reporting.py"
+          ],
+          "codeatlas_content_types": [
+            "code",
+            "docs"
+          ]
+        },
+        {
+          "id": "nl04-preserve-negative-cases",
+          "category": "natural_language",
+          "query": "list task identifiers whose benchmark status is not ok so negative results remain visible",
+          "top_k": 3,
+          "baseline_preference": [
+            "codeatlas",
+            "codeatlas_compact",
+            "rg_terms",
+            "rg_read"
+          ],
+          "expected_patterns": [
+            "src/toy_agent/reporting.py"
+          ],
+          "codeatlas_content_types": [
+            "code",
+            "docs"
+          ]
+        },
+        {
+          "id": "nl05-stable-prefix-setting",
+          "category": "natural_language",
+          "query": "find the configuration that keeps requests in stable prefix cache mode",
+          "top_k": 3,
+          "baseline_preference": [
+            "codeatlas",
+            "codeatlas_compact",
+            "rg_terms",
+            "rg_read"
+          ],
+          "expected_patterns": [
+            "config/agent.json",
+            "src/toy_agent/router.py"
+          ],
+          "codeatlas_content_types": [
+            "code",
+            "config",
+            "docs"
+          ]
+        },
+        {
+          "id": "nl06-compact-semantic-view",
+          "category": "natural_language",
+          "query": "explain where the fixture says the model should receive only a compact semantic view",
+          "top_k": 3,
+          "baseline_preference": [
+            "codeatlas",
+            "codeatlas_compact",
+            "rg_terms",
+            "rg_read"
+          ],
+          "expected_patterns": [
+            "docs/architecture.md"
+          ],
+          "codeatlas_content_types": [
+            "docs",
+            "code"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "workflow-kit",
+      "tasks": [
+        {
+          "id": "nl07-local-validation-routing",
+          "category": "natural_language",
+          "query": "choose the harness lane when a deterministic validation task can be checked locally under the policy budget",
+          "top_k": 3,
+          "baseline_preference": [
+            "codeatlas",
+            "codeatlas_compact",
+            "rg_terms",
+            "rg_read"
+          ],
+          "expected_patterns": [
+            "src/workflow_kit/planner.py",
+            "config/policy.toml"
+          ],
+          "codeatlas_content_types": [
+            "code",
+            "config",
+            "docs"
+          ]
+        },
+        {
+          "id": "nl08-prefix-window-accounting",
+          "category": "natural_language",
+          "query": "count stable prefix tokens separately from the dynamic tail before deciding whether cache reuse is possible",
+          "top_k": 3,
+          "baseline_preference": [
+            "codeatlas",
+            "codeatlas_compact",
+            "rg_terms",
+            "rg_read"
+          ],
+          "expected_patterns": [
+            "src/workflow_kit/cache.py",
+            "config/policy.toml"
+          ],
+          "codeatlas_content_types": [
+            "code",
+            "config",
+            "docs"
+          ]
+        },
+        {
+          "id": "nl09-block-replacement-window",
+          "category": "natural_language",
+          "query": "replace a known document block and create a compact neighborhood around the selected block",
+          "top_k": 3,
+          "baseline_preference": [
+            "codeatlas",
+            "codeatlas_compact",
+            "rg_terms",
+            "rg_read"
+          ],
+          "expected_patterns": [
+            "src/workflow_kit/documents.py",
+            "tests/test_documents.py"
+          ],
+          "codeatlas_content_types": [
+            "code",
+            "docs"
+          ]
+        },
+        {
+          "id": "nl10-failure-category-jsonl",
+          "category": "natural_language",
+          "query": "serialize benchmark rows as JSON lines while preserving the failure category for unsuccessful tasks",
+          "top_k": 3,
+          "baseline_preference": [
+            "codeatlas",
+            "codeatlas_compact",
+            "rg_terms",
+            "rg_read"
+          ],
+          "expected_patterns": [
+            "src/workflow_kit/metrics.py",
+            "tests/test_metrics.py"
+          ],
+          "codeatlas_content_types": [
+            "code",
+            "docs"
+          ]
+        }
+      ]
+    }
+  ]
+}

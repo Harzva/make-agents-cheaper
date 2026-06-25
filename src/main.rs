@@ -4,13 +4,15 @@ use std::env;
 use std::fmt::Write as _;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::process::Command as ProcessCommand;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::{json, Value as JsonValue};
 use sha2::{Digest, Sha256};
 use toml::Value as TomlValue;
 
-const EXPECTED_BASE_URL_ENV: &str = "MAKE_AGENTS_CHEAPER_EXPECTED_BASE_URL";
+const EXPECTED_BASE_URL_ENV: &str = "AGENTCHEAPER_EXPECTED_BASE_URL";
+const LEGACY_EXPECTED_BASE_URL_ENV: &str = "MAKE_AGENTS_CHEAPER_EXPECTED_BASE_URL";
 
 const WS_CONFIG: &str = r#"model_provider = "cache_router"
 model = "gpt-5.4"
@@ -163,6 +165,20 @@ enum Command {
         candidate: PathBuf,
         output: Option<PathBuf>,
     },
+    ToolOutputBenchmark {
+        manifest: PathBuf,
+        output: Option<PathBuf>,
+        markdown: Option<PathBuf>,
+    },
+    PrefixToyBenchmark {
+        manifest: PathBuf,
+        output: Option<PathBuf>,
+        markdown: Option<PathBuf>,
+    },
+    EvidenceDiff {
+        input: PathBuf,
+        output: Option<PathBuf>,
+    },
     InitExperiment {
         dir: PathBuf,
     },
@@ -172,6 +188,14 @@ enum Command {
         experiment_dir: PathBuf,
         slice: Option<String>,
         repeats: u64,
+    },
+    RunPilot {
+        manifest: PathBuf,
+        task: String,
+        experiment_dir: PathBuf,
+        slice: Option<String>,
+        repeats: u64,
+        execute: bool,
     },
     MatrixPlan {
         manifest: PathBuf,
@@ -283,6 +307,21 @@ fn main() {
             output,
         } => run_analysis_report(&baseline, &candidate, output.as_deref())
             .unwrap_or_else(print_error),
+        Command::ToolOutputBenchmark {
+            manifest,
+            output,
+            markdown,
+        } => run_tool_output_benchmark(&manifest, output.as_deref(), markdown.as_deref())
+            .unwrap_or_else(print_error),
+        Command::PrefixToyBenchmark {
+            manifest,
+            output,
+            markdown,
+        } => run_prefix_toy_benchmark(&manifest, output.as_deref(), markdown.as_deref())
+            .unwrap_or_else(print_error),
+        Command::EvidenceDiff { input, output } => {
+            run_evidence_diff(&input, output.as_deref()).unwrap_or_else(print_error)
+        }
         Command::InitExperiment { dir } => run_init_experiment(&dir).unwrap_or_else(print_error),
         Command::PilotPlan {
             manifest,
@@ -292,6 +331,22 @@ fn main() {
             repeats,
         } => run_pilot_plan(&manifest, &task, &experiment_dir, slice.as_deref(), repeats)
             .unwrap_or_else(print_error),
+        Command::RunPilot {
+            manifest,
+            task,
+            experiment_dir,
+            slice,
+            repeats,
+            execute,
+        } => run_pilot(
+            &manifest,
+            &task,
+            &experiment_dir,
+            slice.as_deref(),
+            repeats,
+            execute,
+        )
+        .unwrap_or_else(print_error),
         Command::MatrixPlan {
             manifest,
             experiment_dir,
@@ -315,34 +370,41 @@ fn print_error(message: String) -> i32 {
 
 fn print_help() {
     println!(
-        r#"make-agents-cheaper
+        r#"agentcheaper
 
 Usage:
-  make-agents-cheaper [--config PATH]
-  make-agents-cheaper audit [--config PATH]
-  make-agents-cheaper --print-ws-config
-  make-agents-cheaper --print-http-config
-  make-agents-cheaper fingerprint --input layers.json [--previous prev.json]
-  make-agents-cheaper tool-schema --input tools.json [--previous prev.json]
-  make-agents-cheaper breakpoints --input request.json
-  make-agents-cheaper trace-import --input raw.jsonl --run-id RUN --task-id TASK --condition CONDITION \
+  agentcheaper [--config PATH]
+  agentcheaper audit [--config PATH]
+  agentcheaper --print-ws-config
+  agentcheaper --print-http-config
+  agentcheaper fingerprint --input layers.json [--previous prev.json]
+  agentcheaper tool-schema --input tools.json [--previous prev.json]
+  agentcheaper breakpoints --input request.json
+  agentcheaper trace-import --input raw.jsonl --run-id RUN --task-id TASK --condition CONDITION \
     [--slice SLICE] [--repeat-id N] [--phase PHASE] [--output out.jsonl] \
     [--artifacts-dir runs/exp] [--validation-path path] [--validation-passed true|false] \
     [--task-success true|false]
-  make-agents-cheaper claude-json-import --input result.json --run-id RUN --task-id TASK --condition CONDITION \
+  agentcheaper claude-json-import --input result.json --run-id RUN --task-id TASK --condition CONDITION \
     [--slice SLICE] [--repeat-id N] [--phase PHASE] [--output out.jsonl] \
     [--validation-path path] [--validation-passed true|false] [--task-success true|false]
-  make-agents-cheaper eval --baseline baseline.jsonl --candidate cache-friendly.jsonl \
+  agentcheaper eval --baseline baseline.jsonl --candidate cache-friendly.jsonl \
     [--uncached-input-per-mtok USD --cached-input-per-mtok USD --output-per-mtok USD]
-  make-agents-cheaper task-report --baseline baseline.jsonl --candidate cache-friendly.jsonl
-  make-agents-cheaper analysis-report --baseline baseline.jsonl --candidate cache-friendly.jsonl \
+  agentcheaper task-report --baseline baseline.jsonl --candidate cache-friendly.jsonl
+  agentcheaper analysis-report --baseline baseline.jsonl --candidate cache-friendly.jsonl \
     [--output report.md]
-  make-agents-cheaper init-experiment --dir runs/exp-name
-  make-agents-cheaper pilot-plan --manifest suite.json --task TASK_ID --experiment-dir runs/exp-name \
+  agentcheaper tool-output-benchmark --manifest manifest.json \
+    [--output summary.csv] [--markdown report.md]
+  agentcheaper prefix-toy-benchmark --manifest manifest.json \
+    [--output summary.csv] [--markdown report.md]
+  agentcheaper evidence-diff --input session.jsonl [--output code-changes.json]
+  agentcheaper init-experiment --dir runs/exp-name
+  agentcheaper pilot-plan --manifest suite.json --task TASK_ID --experiment-dir runs/exp-name \
     [--slice SLICE_ID] [--repeats N]
-  make-agents-cheaper matrix-plan --manifest suite.json --experiment-dir runs/exp-name \
+  agentcheaper run-pilot --manifest suite.json --task TASK_ID --experiment-dir runs/exp-name \
+    [--slice SLICE_ID] [--repeats N] [--execute true|false]
+  agentcheaper matrix-plan --manifest suite.json --experiment-dir runs/exp-name \
     [--tasks task-a,task-b] [--repeats N]
-  make-agents-cheaper compact-template
+  agentcheaper compact-template
 
 Commands:
   audit             Inspect Codex config for cache-friendly settings
@@ -353,9 +415,13 @@ Commands:
   claude-json-import Normalize Claude Code --output-format json into eval JSONL
   eval              Compare baseline vs cache-friendly JSONL runs
   task-report       Print per-task token usage from JSONL runs
-  analysis-report   Write paper-facing aggregate and per-task Markdown tables
+  analysis-report   Write paper-facing aggregate, per-slice, and per-task Markdown tables
+  tool-output-benchmark Compare raw vs compact tool-output text, RTK-style
+  prefix-toy-benchmark Compare dynamic-first vs stable-first prompt fixtures
+  evidence-diff     Extract tool-claimed code changes from session JSONL/JSON
   init-experiment   Create a reproducible experiment log directory
   pilot-plan        Print a ready-to-run paired pilot command plan from a task manifest
+  run-pilot         Write a bounded pilot shell script, optionally execute it
   matrix-plan       Print full-matrix pilot-plan commands and expected run counts
   compact-template  Print a stable-first reactivation template
 
@@ -441,6 +507,20 @@ where
             candidate: required_path(&args[1..], "--candidate")?,
             output: option_path(&args[1..], "--output")?,
         }),
+        "tool-output-benchmark" => Ok(Command::ToolOutputBenchmark {
+            manifest: required_path(&args[1..], "--manifest")?,
+            output: option_path(&args[1..], "--output")?,
+            markdown: option_path(&args[1..], "--markdown")?,
+        }),
+        "prefix-toy-benchmark" => Ok(Command::PrefixToyBenchmark {
+            manifest: required_path(&args[1..], "--manifest")?,
+            output: option_path(&args[1..], "--output")?,
+            markdown: option_path(&args[1..], "--markdown")?,
+        }),
+        "evidence-diff" => Ok(Command::EvidenceDiff {
+            input: required_path(&args[1..], "--input")?,
+            output: option_path(&args[1..], "--output")?,
+        }),
         "init-experiment" => Ok(Command::InitExperiment {
             dir: required_path(&args[1..], "--dir")?,
         }),
@@ -450,6 +530,14 @@ where
             experiment_dir: required_path(&args[1..], "--experiment-dir")?,
             slice: option_string(&args[1..], "--slice")?,
             repeats: option_u64(&args[1..], "--repeats")?.unwrap_or(1),
+        }),
+        "run-pilot" => Ok(Command::RunPilot {
+            manifest: required_path(&args[1..], "--manifest")?,
+            task: required_string(&args[1..], "--task")?,
+            experiment_dir: required_path(&args[1..], "--experiment-dir")?,
+            slice: option_string(&args[1..], "--slice")?,
+            repeats: option_u64(&args[1..], "--repeats")?.unwrap_or(1),
+            execute: option_bool(&args[1..], "--execute")?.unwrap_or(false),
         }),
         "matrix-plan" => Ok(Command::MatrixPlan {
             manifest: required_path(&args[1..], "--manifest")?,
@@ -609,7 +697,7 @@ fn default_config_path() -> PathBuf {
 
 fn run_config_report(config_path: &Path) -> Result<i32, String> {
     if !config_path.exists() {
-        println!("Make Agents Cheaper report");
+        println!("AgentCheaper report");
         println!("Config: {}", config_path.display());
         println!();
         println!("[WARN] Config file does not exist.");
@@ -632,7 +720,7 @@ fn print_findings(config_path: &Path, findings: &[Finding]) -> i32 {
         .filter(|finding| finding.level == "WARN")
         .count();
 
-    println!("Make Agents Cheaper report");
+    println!("AgentCheaper report");
     println!("Config: {}", config_path.display());
     println!();
 
@@ -672,7 +760,7 @@ fn audit_config(config: &TomlValue) -> Vec<Finding> {
         Some(base_url) if base_url.trim().is_empty() => {
             findings.push(warn("Provider base_url is empty."));
         }
-        Some(base_url) => match env::var(EXPECTED_BASE_URL_ENV) {
+        Some(base_url) => match expected_base_url_from_env() {
             Ok(expected_base_url) if base_url == expected_base_url => {
                 findings.push(ok(format!(
                     "Provider base_url matches {EXPECTED_BASE_URL_ENV}."
@@ -741,6 +829,10 @@ fn audit_config(config: &TomlValue) -> Vec<Finding> {
     }
 
     findings
+}
+
+fn expected_base_url_from_env() -> Result<String, env::VarError> {
+    env::var(EXPECTED_BASE_URL_ENV).or_else(|_| env::var(LEGACY_EXPECTED_BASE_URL_ENV))
 }
 
 fn run_fingerprint_report(input: &Path, previous: Option<&Path>) -> Result<i32, String> {
@@ -1094,6 +1186,564 @@ fn run_analysis_report(
     Ok(0)
 }
 
+#[derive(Debug, Clone)]
+struct ToolOutputBenchmarkCase {
+    name: String,
+    raw_path: PathBuf,
+    compact_path: PathBuf,
+    target_savings_pct: Option<f64>,
+}
+
+#[derive(Debug, Clone)]
+struct ToolOutputBenchmarkRow {
+    name: String,
+    raw_bytes: usize,
+    compact_bytes: usize,
+    raw_est_tokens: usize,
+    compact_est_tokens: usize,
+    savings_pct: f64,
+    target_savings_pct: Option<f64>,
+    status: &'static str,
+}
+
+fn run_tool_output_benchmark(
+    manifest: &Path,
+    output: Option<&Path>,
+    markdown: Option<&Path>,
+) -> Result<i32, String> {
+    let cases = load_tool_output_benchmark_cases(manifest)?;
+    let rows = compute_tool_output_benchmark_rows(&cases)?;
+
+    println!("RTK-style tool-output benchmark");
+    println!("Manifest: {}", manifest.display());
+    println!("Evidence: raw/compact text reduction, not provider cached-token billing.");
+    println!();
+    print_tool_output_benchmark_table(&rows);
+
+    let (avg, min, max) = tool_output_savings_summary(&rows);
+    println!();
+    println!("Savings summary:");
+    println!("  average: {:.1}%", avg);
+    println!("  min:     {:.1}%", min);
+    println!("  max:     {:.1}%", max);
+
+    if let Some(output) = output {
+        write_text_file(output, &tool_output_benchmark_csv(&rows))?;
+        println!("Wrote CSV: {}", output.display());
+    }
+
+    if let Some(markdown) = markdown {
+        write_text_file(markdown, &tool_output_benchmark_markdown(manifest, &rows))?;
+        println!("Wrote Markdown: {}", markdown.display());
+    }
+
+    Ok(0)
+}
+
+fn load_tool_output_benchmark_cases(
+    manifest: &Path,
+) -> Result<Vec<ToolOutputBenchmarkCase>, String> {
+    let value = read_json(manifest)?;
+    let cases = value
+        .as_array()
+        .or_else(|| value.get("cases").and_then(JsonValue::as_array))
+        .ok_or_else(|| {
+            format!(
+                "{} must be a JSON array or an object with a cases array",
+                manifest.display()
+            )
+        })?;
+    let base_dir = manifest.parent().unwrap_or_else(|| Path::new("."));
+    let mut parsed = Vec::new();
+
+    for (index, case) in cases.iter().enumerate() {
+        let name = json_string_required(case, "name")?.to_string();
+        let raw_path = resolve_manifest_relative_path(base_dir, json_string_required(case, "raw")?);
+        let compact_path =
+            resolve_manifest_relative_path(base_dir, json_string_required(case, "compact")?);
+        let target_savings_pct = case
+            .get("target_savings_pct")
+            .and_then(JsonValue::as_f64)
+            .or_else(|| case.get("target").and_then(JsonValue::as_f64));
+        if name.trim().is_empty() {
+            return Err(format!("case {index} has an empty name"));
+        }
+        parsed.push(ToolOutputBenchmarkCase {
+            name,
+            raw_path,
+            compact_path,
+            target_savings_pct,
+        });
+    }
+
+    if parsed.is_empty() {
+        return Err(format!(
+            "{} contains no benchmark cases",
+            manifest.display()
+        ));
+    }
+
+    Ok(parsed)
+}
+
+fn compute_tool_output_benchmark_rows(
+    cases: &[ToolOutputBenchmarkCase],
+) -> Result<Vec<ToolOutputBenchmarkRow>, String> {
+    cases
+        .iter()
+        .map(|case| {
+            let raw = fs::read_to_string(&case.raw_path)
+                .map_err(|err| format!("Could not read {}: {err}", case.raw_path.display()))?;
+            let compact = fs::read_to_string(&case.compact_path)
+                .map_err(|err| format!("Could not read {}: {err}", case.compact_path.display()))?;
+            let (raw_bytes, compact_bytes, raw_est_tokens, compact_est_tokens, savings_pct) =
+                tool_output_reduction(&raw, &compact)?;
+            let status = match case.target_savings_pct {
+                Some(target) if savings_pct + f64::EPSILON < target => "FAIL",
+                _ => "PASS",
+            };
+            Ok(ToolOutputBenchmarkRow {
+                name: case.name.clone(),
+                raw_bytes,
+                compact_bytes,
+                raw_est_tokens,
+                compact_est_tokens,
+                savings_pct,
+                target_savings_pct: case.target_savings_pct,
+                status,
+            })
+        })
+        .collect()
+}
+
+fn tool_output_reduction(
+    raw: &str,
+    compact: &str,
+) -> Result<(usize, usize, usize, usize, f64), String> {
+    let raw_bytes = raw.len();
+    let compact_bytes = compact.len();
+    if raw_bytes == 0 {
+        return Err("raw tool output is empty".to_string());
+    }
+    let savings_pct = 100.0 - (compact_bytes as f64 * 100.0 / raw_bytes as f64);
+    Ok((
+        raw_bytes,
+        compact_bytes,
+        approx_tokens_from_bytes(raw_bytes),
+        approx_tokens_from_bytes(compact_bytes),
+        savings_pct,
+    ))
+}
+
+fn approx_tokens_from_bytes(bytes: usize) -> usize {
+    (bytes + 3) / 4
+}
+
+fn print_tool_output_benchmark_table(rows: &[ToolOutputBenchmarkRow]) {
+    println!(
+        "{:<28} {:>9} {:>9} {:>9} {:>9} {:>9} {:>9} {:>7}",
+        "Case", "Raw b", "Comp b", "Raw tok", "Comp tok", "Savings", "Target", "Status"
+    );
+    for row in rows {
+        println!(
+            "{:<28} {:>9} {:>9} {:>9} {:>9} {:>8.1}% {:>8} {:>7}",
+            truncate_for_table(&row.name, 28),
+            row.raw_bytes,
+            row.compact_bytes,
+            row.raw_est_tokens,
+            row.compact_est_tokens,
+            row.savings_pct,
+            row.target_savings_pct
+                .map(|value| format!("{value:.0}%"))
+                .unwrap_or_else(|| "n/a".to_string()),
+            row.status
+        );
+    }
+}
+
+fn tool_output_savings_summary(rows: &[ToolOutputBenchmarkRow]) -> (f64, f64, f64) {
+    if rows.is_empty() {
+        return (0.0, 0.0, 0.0);
+    }
+    let sum: f64 = rows.iter().map(|row| row.savings_pct).sum();
+    let min = rows
+        .iter()
+        .map(|row| row.savings_pct)
+        .fold(f64::INFINITY, f64::min);
+    let max = rows
+        .iter()
+        .map(|row| row.savings_pct)
+        .fold(f64::NEG_INFINITY, f64::max);
+    (sum / rows.len() as f64, min, max)
+}
+
+fn tool_output_benchmark_csv(rows: &[ToolOutputBenchmarkRow]) -> String {
+    let mut csv = String::from(
+        "case,raw_bytes,compact_bytes,raw_est_tokens,compact_est_tokens,savings_pct,target_savings_pct,status\n",
+    );
+    for row in rows {
+        let _ = writeln!(
+            csv,
+            "{},{},{},{},{},{:.2},{},{}",
+            csv_cell(&row.name),
+            row.raw_bytes,
+            row.compact_bytes,
+            row.raw_est_tokens,
+            row.compact_est_tokens,
+            row.savings_pct,
+            row.target_savings_pct
+                .map(|value| format!("{value:.0}"))
+                .unwrap_or_default(),
+            row.status
+        );
+    }
+    csv
+}
+
+fn tool_output_benchmark_markdown(manifest: &Path, rows: &[ToolOutputBenchmarkRow]) -> String {
+    let (avg, min, max) = tool_output_savings_summary(rows);
+    let mut report = String::new();
+    report.push_str("# Tool-Output Toy Benchmark\n\n");
+    let _ = writeln!(report, "Manifest: `{}`\n", manifest.display());
+    report.push_str(
+        "This is an RTK-style text-reduction benchmark. It compares raw tool stdout/stderr fixtures with compact equivalents before they enter an agent context. It is not provider cached-token or billing evidence.\n\n",
+    );
+    report.push_str("| Case | Raw bytes | Compact bytes | Raw est. tokens | Compact est. tokens | Savings | Target | Status |\n");
+    report.push_str("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n");
+    for row in rows {
+        let _ = writeln!(
+            report,
+            "| {} | {} | {} | {} | {} | {:.1}% | {} | {} |",
+            markdown_cell(&row.name),
+            row.raw_bytes,
+            row.compact_bytes,
+            row.raw_est_tokens,
+            row.compact_est_tokens,
+            row.savings_pct,
+            row.target_savings_pct
+                .map(|value| format!("{value:.0}%"))
+                .unwrap_or_else(|| "n/a".to_string()),
+            row.status
+        );
+    }
+    report.push('\n');
+    let _ = writeln!(
+        report,
+        "Summary: average savings {:.1}%, min {:.1}%, max {:.1}%.\n",
+        avg, min, max
+    );
+    report.push_str("Guardrail: this supports a tool-output evidence line only. The prefix-cache evidence line should continue to use provider-reported cached and uncached input tokens.\n");
+    report
+}
+
+#[derive(Debug, Clone)]
+struct PrefixToyBenchmarkCase {
+    name: String,
+    baseline_a_path: PathBuf,
+    baseline_b_path: PathBuf,
+    cache_friendly_a_path: PathBuf,
+    cache_friendly_b_path: PathBuf,
+    target_gain_ratio: Option<f64>,
+}
+
+#[derive(Debug, Clone)]
+struct PrefixToyBenchmarkRow {
+    name: String,
+    baseline_prefix_bytes: usize,
+    cache_friendly_prefix_bytes: usize,
+    baseline_prefix_tokens: usize,
+    cache_friendly_prefix_tokens: usize,
+    protected_prefix_tokens: isize,
+    gain_ratio: Option<f64>,
+    target_gain_ratio: Option<f64>,
+    status: &'static str,
+}
+
+fn run_prefix_toy_benchmark(
+    manifest: &Path,
+    output: Option<&Path>,
+    markdown: Option<&Path>,
+) -> Result<i32, String> {
+    let cases = load_prefix_toy_benchmark_cases(manifest)?;
+    let rows = compute_prefix_toy_benchmark_rows(&cases)?;
+
+    println!("Prefix toy benchmark");
+    println!("Manifest: {}", manifest.display());
+    println!("Evidence: longest common prefix in request fixtures, not provider billing.");
+    println!();
+    print_prefix_toy_benchmark_table(&rows);
+
+    let (avg_gain, min_gain, max_gain) = prefix_toy_gain_summary(&rows);
+    println!();
+    println!("Reusable-prefix gain summary:");
+    println!("  average: {}", display_optional_x(avg_gain));
+    println!("  min:     {}", display_optional_x(min_gain));
+    println!("  max:     {}", display_optional_x(max_gain));
+
+    if let Some(output) = output {
+        write_text_file(output, &prefix_toy_benchmark_csv(&rows))?;
+        println!("Wrote CSV: {}", output.display());
+    }
+
+    if let Some(markdown) = markdown {
+        write_text_file(markdown, &prefix_toy_benchmark_markdown(manifest, &rows))?;
+        println!("Wrote Markdown: {}", markdown.display());
+    }
+
+    Ok(0)
+}
+
+fn load_prefix_toy_benchmark_cases(manifest: &Path) -> Result<Vec<PrefixToyBenchmarkCase>, String> {
+    let value = read_json(manifest)?;
+    let cases = value
+        .as_array()
+        .or_else(|| value.get("cases").and_then(JsonValue::as_array))
+        .ok_or_else(|| {
+            format!(
+                "{} must be a JSON array or an object with a cases array",
+                manifest.display()
+            )
+        })?;
+    let base_dir = manifest.parent().unwrap_or_else(|| Path::new("."));
+    let mut parsed = Vec::new();
+
+    for (index, case) in cases.iter().enumerate() {
+        let name = json_string_required(case, "name")?.to_string();
+        if name.trim().is_empty() {
+            return Err(format!("case {index} has an empty name"));
+        }
+        parsed.push(PrefixToyBenchmarkCase {
+            name,
+            baseline_a_path: resolve_manifest_relative_path(
+                base_dir,
+                json_string_required(case, "baseline_a")?,
+            ),
+            baseline_b_path: resolve_manifest_relative_path(
+                base_dir,
+                json_string_required(case, "baseline_b")?,
+            ),
+            cache_friendly_a_path: resolve_manifest_relative_path(
+                base_dir,
+                json_string_required(case, "cache_friendly_a")?,
+            ),
+            cache_friendly_b_path: resolve_manifest_relative_path(
+                base_dir,
+                json_string_required(case, "cache_friendly_b")?,
+            ),
+            target_gain_ratio: case
+                .get("target_gain_ratio")
+                .and_then(JsonValue::as_f64)
+                .or_else(|| case.get("target_gain").and_then(JsonValue::as_f64)),
+        });
+    }
+
+    if parsed.is_empty() {
+        return Err(format!(
+            "{} contains no benchmark cases",
+            manifest.display()
+        ));
+    }
+
+    Ok(parsed)
+}
+
+fn compute_prefix_toy_benchmark_rows(
+    cases: &[PrefixToyBenchmarkCase],
+) -> Result<Vec<PrefixToyBenchmarkRow>, String> {
+    cases
+        .iter()
+        .map(|case| {
+            let baseline_a = read_text_fixture(&case.baseline_a_path)?;
+            let baseline_b = read_text_fixture(&case.baseline_b_path)?;
+            let cache_friendly_a = read_text_fixture(&case.cache_friendly_a_path)?;
+            let cache_friendly_b = read_text_fixture(&case.cache_friendly_b_path)?;
+            let baseline_prefix_bytes = common_prefix_len(&baseline_a, &baseline_b);
+            let cache_friendly_prefix_bytes =
+                common_prefix_len(&cache_friendly_a, &cache_friendly_b);
+            let baseline_prefix_tokens = approx_tokens_from_bytes(baseline_prefix_bytes);
+            let cache_friendly_prefix_tokens =
+                approx_tokens_from_bytes(cache_friendly_prefix_bytes);
+            let gain_ratio = ratio_usize(cache_friendly_prefix_tokens, baseline_prefix_tokens);
+            let status = match (case.target_gain_ratio, gain_ratio) {
+                (Some(target), Some(gain)) if gain + f64::EPSILON < target => "FAIL",
+                (Some(_), None) => "FAIL",
+                _ => "PASS",
+            };
+            Ok(PrefixToyBenchmarkRow {
+                name: case.name.clone(),
+                baseline_prefix_bytes,
+                cache_friendly_prefix_bytes,
+                baseline_prefix_tokens,
+                cache_friendly_prefix_tokens,
+                protected_prefix_tokens: cache_friendly_prefix_tokens as isize
+                    - baseline_prefix_tokens as isize,
+                gain_ratio,
+                target_gain_ratio: case.target_gain_ratio,
+                status,
+            })
+        })
+        .collect()
+}
+
+fn read_text_fixture(path: &Path) -> Result<String, String> {
+    fs::read_to_string(path).map_err(|err| format!("Could not read {}: {err}", path.display()))
+}
+
+fn common_prefix_len(left: &str, right: &str) -> usize {
+    left.as_bytes()
+        .iter()
+        .zip(right.as_bytes())
+        .take_while(|(a, b)| a == b)
+        .count()
+}
+
+fn ratio_usize(numerator: usize, denominator: usize) -> Option<f64> {
+    if denominator == 0 {
+        None
+    } else {
+        Some(numerator as f64 / denominator as f64)
+    }
+}
+
+fn print_prefix_toy_benchmark_table(rows: &[PrefixToyBenchmarkRow]) {
+    println!(
+        "{:<28} {:>10} {:>10} {:>10} {:>10} {:>9} {:>9} {:>7}",
+        "Case", "Base b", "CF b", "Base tok", "CF tok", "Gain", "Target", "Status"
+    );
+    for row in rows {
+        println!(
+            "{:<28} {:>10} {:>10} {:>10} {:>10} {:>9} {:>9} {:>7}",
+            truncate_for_table(&row.name, 28),
+            row.baseline_prefix_bytes,
+            row.cache_friendly_prefix_bytes,
+            row.baseline_prefix_tokens,
+            row.cache_friendly_prefix_tokens,
+            display_optional_x(row.gain_ratio),
+            row.target_gain_ratio
+                .map(|value| format!("{value:.1}x"))
+                .unwrap_or_else(|| "n/a".to_string()),
+            row.status
+        );
+    }
+}
+
+fn prefix_toy_gain_summary(
+    rows: &[PrefixToyBenchmarkRow],
+) -> (Option<f64>, Option<f64>, Option<f64>) {
+    let gains: Vec<f64> = rows.iter().filter_map(|row| row.gain_ratio).collect();
+    if gains.is_empty() {
+        return (None, None, None);
+    }
+    let avg = gains.iter().sum::<f64>() / gains.len() as f64;
+    let min = gains.iter().copied().fold(f64::INFINITY, f64::min);
+    let max = gains.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+    (Some(avg), Some(min), Some(max))
+}
+
+fn prefix_toy_benchmark_csv(rows: &[PrefixToyBenchmarkRow]) -> String {
+    let mut csv = String::from(
+        "case,baseline_prefix_bytes,cache_friendly_prefix_bytes,baseline_prefix_est_tokens,cache_friendly_prefix_est_tokens,protected_prefix_est_tokens,gain_ratio,target_gain_ratio,status\n",
+    );
+    for row in rows {
+        let _ = writeln!(
+            csv,
+            "{},{},{},{},{},{},{},{},{}",
+            csv_cell(&row.name),
+            row.baseline_prefix_bytes,
+            row.cache_friendly_prefix_bytes,
+            row.baseline_prefix_tokens,
+            row.cache_friendly_prefix_tokens,
+            row.protected_prefix_tokens,
+            row.gain_ratio
+                .map(|value| format!("{value:.2}"))
+                .unwrap_or_default(),
+            row.target_gain_ratio
+                .map(|value| format!("{value:.1}"))
+                .unwrap_or_default(),
+            row.status
+        );
+    }
+    csv
+}
+
+fn prefix_toy_benchmark_markdown(manifest: &Path, rows: &[PrefixToyBenchmarkRow]) -> String {
+    let (avg_gain, min_gain, max_gain) = prefix_toy_gain_summary(rows);
+    let mut report = String::new();
+    report.push_str("# Prefix Toy Benchmark\n\n");
+    let _ = writeln!(report, "Manifest: `{}`\n", manifest.display());
+    report.push_str(
+        "This is a request-shape mechanism benchmark. It compares two repeated request fixtures under a dynamic-first baseline and a stable-first cache-friendly layout, then measures longest common prefix length. It is not provider cached-token or billing evidence.\n\n",
+    );
+    report.push_str("| Case | Baseline reusable prefix | Cache-friendly reusable prefix | Protected prefix | Gain | Target | Status |\n");
+    report.push_str("| --- | ---: | ---: | ---: | ---: | ---: | ---: |\n");
+    for row in rows {
+        let _ = writeln!(
+            report,
+            "| {} | {} tok | {} tok | {} tok | {} | {} | {} |",
+            markdown_cell(&row.name),
+            row.baseline_prefix_tokens,
+            row.cache_friendly_prefix_tokens,
+            row.protected_prefix_tokens,
+            display_optional_x(row.gain_ratio),
+            row.target_gain_ratio
+                .map(|value| format!("{value:.1}x"))
+                .unwrap_or_else(|| "n/a".to_string()),
+            row.status
+        );
+    }
+    report.push('\n');
+    let _ = writeln!(
+        report,
+        "Summary: average gain {}, min {}, max {}.\n",
+        display_optional_x(avg_gain),
+        display_optional_x(min_gain),
+        display_optional_x(max_gain)
+    );
+    report.push_str("Guardrail: this supports the prefix mechanism only. The paper-facing savings claim should still use provider-reported cached and uncached input tokens plus task validation.\n");
+    report
+}
+
+fn display_optional_x(value: Option<f64>) -> String {
+    value
+        .map(|value| format!("{value:.1}x"))
+        .unwrap_or_else(|| "n/a".to_string())
+}
+
+fn json_string_required<'a>(value: &'a JsonValue, key: &str) -> Result<&'a str, String> {
+    value
+        .get(key)
+        .and_then(JsonValue::as_str)
+        .ok_or_else(|| format!("benchmark case is missing string field `{key}`"))
+}
+
+fn resolve_manifest_relative_path(base_dir: &Path, path: &str) -> PathBuf {
+    let path = PathBuf::from(path);
+    if path.is_absolute() {
+        path
+    } else {
+        base_dir.join(path)
+    }
+}
+
+fn write_text_file(path: &Path, text: &str) -> Result<(), String> {
+    if let Some(parent) = path.parent().filter(|path| !path.as_os_str().is_empty()) {
+        fs::create_dir_all(parent)
+            .map_err(|err| format!("Could not create {}: {err}", parent.display()))?;
+    }
+    fs::write(path, text).map_err(|err| format!("Could not write {}: {err}", path.display()))
+}
+
+fn csv_cell(value: &str) -> String {
+    if value
+        .chars()
+        .any(|ch| matches!(ch, ',' | '"' | '\n' | '\r'))
+    {
+        format!("\"{}\"", value.replace('"', "\"\""))
+    } else {
+        value.to_string()
+    }
+}
+
 fn analysis_report_markdown(
     baseline_path: &Path,
     candidate_path: &Path,
@@ -1118,7 +1768,7 @@ fn analysis_report_markdown(
     report.push_str("- Development assistant: Codex\n");
     report.push_str("- Studied harness: Claude Code\n");
     report.push_str("- Backend route/model: MiMo, such as `mimo-v2.5-pro`\n");
-    report.push_str("- Measurement layer: `make-agents-cheaper` audit/eval logs\n");
+    report.push_str("- Measurement layer: `agentcheaper` audit/eval logs\n");
     report.push_str("- Reuse layer: skills are auxiliary runbooks, not primary evidence\n\n");
 
     report.push_str("## Aggregate Tables\n\n");
@@ -1223,6 +1873,8 @@ fn analysis_report_markdown(
     }
     report.push('\n');
 
+    push_behavioral_diagnostics(&mut report, baseline_records, candidate_records);
+
     report.push_str("## Interpretation Guardrails\n\n");
     report.push_str("- The main claim requires lower candidate uncached input and no task-success regression.\n");
     report.push_str("- Warm-up calls should be excluded from these JSONL files unless the paper explicitly labels a cold-start analysis.\n");
@@ -1241,19 +1893,19 @@ fn analysis_report_markdown(
     report.push_str("```bash\n");
     let _ = writeln!(
         report,
-        "make-agents-cheaper eval --baseline {} --candidate {}",
+        "agentcheaper eval --baseline {} --candidate {}",
         baseline_path.display(),
         candidate_path.display()
     );
     let _ = writeln!(
         report,
-        "make-agents-cheaper task-report --baseline {} --candidate {}",
+        "agentcheaper task-report --baseline {} --candidate {}",
         baseline_path.display(),
         candidate_path.display()
     );
     let _ = writeln!(
         report,
-        "make-agents-cheaper analysis-report --baseline {} --candidate {} --output runs/<experiment>/analysis-report.md",
+        "agentcheaper analysis-report --baseline {} --candidate {} --output runs/<experiment>/analysis-report.md",
         baseline_path.display(),
         candidate_path.display()
     );
@@ -1308,12 +1960,107 @@ fn push_quality_gate(report: &mut String, baseline: &RunStats, candidate: &RunSt
     }
 }
 
+fn push_behavioral_diagnostics(
+    report: &mut String,
+    baseline_records: &[RunRecord],
+    candidate_records: &[RunRecord],
+) {
+    let mut baseline_by_key: BTreeMap<(String, String, u64), &RunRecord> = BTreeMap::new();
+    for record in baseline_records {
+        baseline_by_key.insert(
+            (
+                record.task_id.clone(),
+                record.slice.clone(),
+                record.repeat_id.unwrap_or(0),
+            ),
+            record,
+        );
+    }
+
+    let mut rows = Vec::new();
+    for candidate in candidate_records {
+        let key = (
+            candidate.task_id.clone(),
+            candidate.slice.clone(),
+            candidate.repeat_id.unwrap_or(0),
+        );
+        let Some(baseline) = baseline_by_key.get(&key) else {
+            continue;
+        };
+        let baseline_uncached = baseline
+            .input_tokens
+            .saturating_sub(baseline.cached_input_tokens);
+        let candidate_uncached = candidate
+            .input_tokens
+            .saturating_sub(candidate.cached_input_tokens);
+        let mut notes = Vec::new();
+        if let (Some(baseline_turns), Some(candidate_turns)) =
+            (baseline.turns_to_completion, candidate.turns_to_completion)
+        {
+            if candidate_turns >= baseline_turns.saturating_mul(2)
+                && candidate_turns >= baseline_turns + 3
+            {
+                notes.push("candidate used many more agent turns");
+            }
+        }
+        if candidate_uncached > baseline_uncached + baseline_uncached / 4 {
+            notes.push("candidate uncached input increased");
+        }
+        if candidate.output_tokens > baseline.output_tokens + baseline.output_tokens / 2 {
+            notes.push("candidate output increased");
+        }
+        if !notes.is_empty() {
+            rows.push((
+                baseline,
+                candidate,
+                baseline_uncached,
+                candidate_uncached,
+                notes,
+            ));
+        }
+    }
+
+    report.push_str("## Behavioral Diagnostics\n\n");
+    if rows.is_empty() {
+        report.push_str("- No paired behavioral outlier was detected from turns, uncached input, or output-token deltas.\n\n");
+        return;
+    }
+
+    report.push_str("These rows flag cases where the candidate may have changed agent behavior, not just prefix cache shape.\n\n");
+    report.push_str("| Candidate run | Task | Slice | Repeat | Baseline turns | Candidate turns | Baseline uncached | Candidate uncached | Baseline out | Candidate out | Note |\n");
+    report.push_str("| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |\n");
+    for (baseline, candidate, baseline_uncached, candidate_uncached, notes) in rows {
+        let _ = writeln!(
+            report,
+            "| `{}` | `{}` | `{}` | {} | {} | {} | {} | {} | {} | {} | {} |",
+            markdown_cell(&candidate.run_id),
+            markdown_cell(&candidate.task_id),
+            markdown_cell(&candidate.slice),
+            candidate.repeat_id.unwrap_or(0),
+            option_u64_display(baseline.turns_to_completion),
+            option_u64_display(candidate.turns_to_completion),
+            baseline_uncached,
+            candidate_uncached,
+            baseline.output_tokens,
+            candidate.output_tokens,
+            notes.join("; ")
+        );
+    }
+    report.push('\n');
+}
+
 fn cache_hit_display(stats: &RunStats) -> String {
     display_optional_percent(ratio(stats.cached_input, stats.input))
 }
 
 fn success_display(stats: &RunStats) -> String {
     format!("{}/{}", stats.task_success, stats.records)
+}
+
+fn option_u64_display(value: Option<u64>) -> String {
+    value
+        .map(|value| value.to_string())
+        .unwrap_or_else(|| "n/a".to_string())
 }
 
 fn markdown_cell(value: &str) -> String {
@@ -1577,6 +2324,353 @@ fn run_claude_json_import(options: ClaudeJsonImportOptions<'_>) -> Result<i32, S
         println!("{line}");
     }
     Ok(0)
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct EvidenceCodeChange {
+    event_index: usize,
+    timestamp: Option<String>,
+    tool_name: Option<String>,
+    call_id: Option<String>,
+    title: String,
+    diff: EvidenceDiff,
+    before: String,
+    after: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct EvidenceDiff {
+    kind: String,
+    files: Vec<String>,
+    additions: u64,
+    deletions: u64,
+    summary: String,
+    preview: String,
+}
+
+fn run_evidence_diff(input: &Path, output: Option<&Path>) -> Result<i32, String> {
+    let events = read_session_events(input)?;
+    let code_changes = extract_evidence_diffs(&events);
+    let value = evidence_diff_output(input, &code_changes);
+    let text = serde_json::to_string_pretty(&value)
+        .map_err(|err| format!("Could not serialize evidence diff output: {err}"))?;
+    if let Some(output) = output {
+        if let Some(parent) = output.parent().filter(|path| !path.as_os_str().is_empty()) {
+            fs::create_dir_all(parent)
+                .map_err(|err| format!("Could not create {}: {err}", parent.display()))?;
+        }
+        fs::write(output, format!("{text}\n"))
+            .map_err(|err| format!("Could not write {}: {err}", output.display()))?;
+        println!("Wrote evidence diff: {}", output.display());
+    } else {
+        println!("{text}");
+    }
+    Ok(0)
+}
+
+fn read_session_events(input: &Path) -> Result<Vec<JsonValue>, String> {
+    if let Ok(values) = read_jsonl_values(input) {
+        if !values.is_empty() {
+            return Ok(values);
+        }
+    }
+
+    let value = read_json(input)?;
+    if let Some(array) = value.as_array() {
+        return Ok(array.clone());
+    }
+    for key in ["events", "session", "replay", "history", "messages"] {
+        if let Some(array) = value.get(key).and_then(JsonValue::as_array) {
+            return Ok(array.clone());
+        }
+    }
+    Ok(vec![value])
+}
+
+fn extract_evidence_diffs(events: &[JsonValue]) -> Vec<EvidenceCodeChange> {
+    let mut changes = Vec::new();
+    for (event_index, event) in events.iter().enumerate() {
+        if !is_toolish_event(event) {
+            continue;
+        }
+        let mut seen = BTreeSet::new();
+        for text in diff_candidate_texts(event) {
+            let Some(diff) = parse_diff_metadata(&text) else {
+                continue;
+            };
+            if !seen.insert(diff.preview.clone()) {
+                continue;
+            }
+            let (before, after) = diff_before_after(&text);
+            let tool_name = event_string(event, &["tool_name", "toolName", "name"]);
+            let title = format!("{} evidence diff", tool_name.as_deref().unwrap_or("tool"));
+            changes.push(EvidenceCodeChange {
+                event_index,
+                timestamp: event_string(event, &["timestamp", "time", "created_at", "createdAt"]),
+                tool_name,
+                call_id: event_string(event, &["call_id", "callId", "tool_call_id", "id"]),
+                title,
+                diff,
+                before: truncate_chars(&before, 6000),
+                after: truncate_chars(&after, 6000),
+            });
+        }
+    }
+    changes
+}
+
+fn evidence_diff_output(input: &Path, changes: &[EvidenceCodeChange]) -> JsonValue {
+    let code_changes = changes
+        .iter()
+        .map(|change| {
+            json!({
+                "event_index": change.event_index,
+                "timestamp": change.timestamp,
+                "tool_name": change.tool_name,
+                "call_id": change.call_id,
+                "title": change.title,
+                "summary": change.diff.summary,
+                "diff": {
+                    "kind": change.diff.kind,
+                    "files": change.diff.files,
+                    "additions": change.diff.additions,
+                    "deletions": change.diff.deletions,
+                    "summary": change.diff.summary,
+                    "preview": change.diff.preview,
+                    "before": change.before,
+                    "after": change.after
+                }
+            })
+        })
+        .collect::<Vec<_>>();
+    json!({
+        "evidence_scope": "session_tool_record",
+        "source": input.display().to_string(),
+        "limitations": [
+            "This evidence diff is reconstructed from session/tool records.",
+            "It answers what a tool call claimed to change at that time.",
+            "It is not the current filesystem diff against git baseline."
+        ],
+        "code_changes": code_changes
+    })
+}
+
+fn is_toolish_event(event: &JsonValue) -> bool {
+    if let Some(kind) = event_string(event, &["type", "event", "event_type", "eventType"]) {
+        let kind = kind.to_ascii_lowercase();
+        if kind.contains("tool") || kind.contains("function_call") || kind.contains("function") {
+            return true;
+        }
+    }
+    event.get("tool_name").is_some()
+        || event.get("toolName").is_some()
+        || event.get("tool_call").is_some()
+        || event.get("tool_call_id").is_some()
+        || event.get("function_call").is_some()
+        || event.get("function_call_output").is_some()
+}
+
+fn diff_candidate_texts(event: &JsonValue) -> Vec<String> {
+    let mut texts = Vec::new();
+    collect_diff_candidate_texts(event, false, &mut texts);
+    texts
+}
+
+fn collect_diff_candidate_texts(
+    value: &JsonValue,
+    in_interesting_field: bool,
+    texts: &mut Vec<String>,
+) {
+    match value {
+        JsonValue::String(text) => {
+            if in_interesting_field {
+                texts.push(text.clone());
+            }
+        }
+        JsonValue::Array(array) => {
+            for item in array {
+                collect_diff_candidate_texts(item, in_interesting_field, texts);
+            }
+        }
+        JsonValue::Object(object) => {
+            for (key, child) in object {
+                let interesting = in_interesting_field || is_diff_evidence_field(key);
+                collect_diff_candidate_texts(child, interesting, texts);
+            }
+        }
+        _ => {}
+    }
+}
+
+fn is_diff_evidence_field(key: &str) -> bool {
+    matches!(
+        key,
+        "input"
+            | "arguments"
+            | "args"
+            | "output"
+            | "result"
+            | "message"
+            | "text"
+            | "patch"
+            | "diff"
+    )
+}
+
+fn parse_diff_metadata(text: &str) -> Option<EvidenceDiff> {
+    let kind = if is_apply_patch(text) {
+        "apply_patch"
+    } else if is_unified_diff(text) {
+        "unified_diff"
+    } else {
+        return None;
+    };
+    let mut files = extract_diff_files(text, kind);
+    files.sort();
+    files.dedup();
+    let (additions, deletions) = count_diff_changes(text);
+    let summary = format!(
+        "{kind}: {} files +{} -{}",
+        files.len(),
+        additions,
+        deletions
+    );
+    Some(EvidenceDiff {
+        kind: kind.to_string(),
+        files,
+        additions,
+        deletions,
+        summary,
+        preview: truncate_chars(text.trim(), 12_000),
+    })
+}
+
+fn is_apply_patch(text: &str) -> bool {
+    text.contains("*** Begin Patch") && text.contains("*** End Patch")
+}
+
+fn is_unified_diff(text: &str) -> bool {
+    text.contains("diff --git ")
+        || (text.lines().any(|line| line.starts_with("--- "))
+            && text.lines().any(|line| line.starts_with("+++ "))
+            && text.lines().any(|line| line.starts_with("@@")))
+}
+
+fn extract_diff_files(text: &str, kind: &str) -> Vec<String> {
+    let mut files = Vec::new();
+    for line in text.lines() {
+        if kind == "apply_patch" {
+            for prefix in ["*** Add File: ", "*** Update File: ", "*** Delete File: "] {
+                if let Some(path) = line.strip_prefix(prefix) {
+                    files.push(path.trim().to_string());
+                }
+            }
+        }
+        if let Some(rest) = line.strip_prefix("diff --git ") {
+            let parts = rest.split_whitespace().collect::<Vec<_>>();
+            if let Some(path) = parts.get(1).or_else(|| parts.first()) {
+                files.push(strip_diff_path_prefix(path).to_string());
+            }
+        } else if let Some(path) = line.strip_prefix("--- ") {
+            let path = strip_diff_path_prefix(path.trim());
+            if path != "/dev/null" {
+                files.push(path.to_string());
+            }
+        } else if let Some(path) = line.strip_prefix("+++ ") {
+            let path = strip_diff_path_prefix(path.trim());
+            if path != "/dev/null" {
+                files.push(path.to_string());
+            }
+        }
+    }
+    files
+}
+
+fn strip_diff_path_prefix(path: &str) -> &str {
+    path.strip_prefix("a/")
+        .or_else(|| path.strip_prefix("b/"))
+        .unwrap_or(path)
+}
+
+fn count_diff_changes(text: &str) -> (u64, u64) {
+    let mut additions = 0;
+    let mut deletions = 0;
+    for line in text.lines() {
+        if is_diff_count_header(line) {
+            continue;
+        }
+        if line.starts_with('+') {
+            additions += 1;
+        } else if line.starts_with('-') {
+            deletions += 1;
+        }
+    }
+    (additions, deletions)
+}
+
+fn is_diff_count_header(line: &str) -> bool {
+    line.starts_with("+++ ")
+        || line.starts_with("--- ")
+        || line.starts_with("diff --git ")
+        || line.starts_with("index ")
+        || line.starts_with("@@")
+        || line.starts_with("*** ")
+}
+
+fn diff_before_after(text: &str) -> (String, String) {
+    let mut before = Vec::new();
+    let mut after = Vec::new();
+    for line in text.lines() {
+        if should_skip_excerpt_line(line) {
+            continue;
+        }
+        if let Some(path) = apply_patch_file_marker(line) {
+            let marker = format!("# {path}");
+            before.push(marker.clone());
+            after.push(marker);
+        } else if line.starts_with("@@") {
+            before.push(line.to_string());
+            after.push(line.to_string());
+        } else if let Some(content) = line.strip_prefix('+') {
+            after.push(content.to_string());
+        } else if let Some(content) = line.strip_prefix('-') {
+            before.push(content.to_string());
+        } else if let Some(content) = line.strip_prefix(' ') {
+            before.push(content.to_string());
+            after.push(content.to_string());
+        } else {
+            before.push(line.to_string());
+            after.push(line.to_string());
+        }
+    }
+    (before.join("\n"), after.join("\n"))
+}
+
+fn should_skip_excerpt_line(line: &str) -> bool {
+    line.starts_with("diff --git ")
+        || line.starts_with("index ")
+        || line.starts_with("--- ")
+        || line.starts_with("+++ ")
+        || line == "*** Begin Patch"
+        || line == "*** End Patch"
+}
+
+fn apply_patch_file_marker(line: &str) -> Option<&str> {
+    for prefix in ["*** Add File: ", "*** Update File: ", "*** Delete File: "] {
+        if let Some(path) = line.strip_prefix(prefix) {
+            return Some(path.trim());
+        }
+    }
+    None
+}
+
+fn event_string(value: &JsonValue, keys: &[&str]) -> Option<String> {
+    for key in keys {
+        if let Some(text) = find_key_recursive(value, key).and_then(JsonValue::as_str) {
+            return Some(text.to_string());
+        }
+    }
+    None
 }
 
 fn direct_json_model(value: &JsonValue) -> Option<&str> {
@@ -2167,6 +3261,325 @@ fn run_pilot_plan(
     Ok(0)
 }
 
+fn run_pilot(
+    manifest_path: &Path,
+    task_id: &str,
+    experiment_dir: &Path,
+    slice_filter: Option<&str>,
+    repeats: u64,
+    execute: bool,
+) -> Result<i32, String> {
+    if repeats == 0 {
+        return Err("--repeats must be at least 1".to_string());
+    }
+
+    let manifest = read_json(manifest_path)?;
+    let fixture_path = manifest
+        .get("fixture")
+        .and_then(|fixture| fixture.get("path"))
+        .and_then(JsonValue::as_str)
+        .unwrap_or("runs/fixtures/real-coding-v2");
+    let model = pilot_model(&manifest);
+    let task = pilot_task(&manifest, task_id)?;
+    let conditions = pilot_conditions(&manifest)?;
+    let slices = pilot_slices(&manifest, slice_filter)?;
+
+    fs::create_dir_all(experiment_dir.join("notes")).map_err(|err| {
+        format!(
+            "Could not create {}: {err}",
+            experiment_dir.join("notes").display()
+        )
+    })?;
+    let script_path = experiment_dir.join("notes").join("run-pilot.sh");
+    let script = pilot_shell_script(
+        manifest_path,
+        experiment_dir,
+        fixture_path,
+        &model,
+        &task,
+        &conditions,
+        &slices,
+        repeats,
+    );
+    fs::write(&script_path, script)
+        .map_err(|err| format!("Could not write {}: {err}", script_path.display()))?;
+
+    println!("Pilot runner script written");
+    println!("Script: {}", script_path.display());
+    println!("Task: {}", task.id);
+    println!("Repeats: {repeats}");
+    println!(
+        "Slices: {}",
+        slices
+            .iter()
+            .map(|slice| slice.id.as_str())
+            .collect::<Vec<_>>()
+            .join(", ")
+    );
+    println!();
+    println!("Default behavior is safe: this command only writes the script.");
+    println!("Run manually with:");
+    println!("  bash {}", shell_word(&script_path.display().to_string()));
+    println!();
+    println!(
+        "To execute from the CLI, pass --execute true. This may call Claude and incur model cost."
+    );
+
+    if !Path::new(fixture_path).exists() {
+        println!();
+        println!(
+            "[WARN] Fixture path does not exist locally: {}",
+            fixture_path
+        );
+        println!("       The script is still useful as a reproducible runner, but execution will fail until the fixture exists.");
+    }
+
+    if !execute {
+        return Ok(0);
+    }
+
+    println!();
+    println!("Executing pilot script...");
+    let status = ProcessCommand::new("bash")
+        .arg(&script_path)
+        .status()
+        .map_err(|err| format!("Could not execute {}: {err}", script_path.display()))?;
+    Ok(status.code().unwrap_or(1))
+}
+
+fn pilot_shell_script(
+    manifest_path: &Path,
+    experiment_dir: &Path,
+    fixture_path: &str,
+    model: &str,
+    task: &PilotTask,
+    conditions: &[PilotCondition],
+    slices: &[PilotSlice],
+    repeats: u64,
+) -> String {
+    let mut script = String::new();
+    let repo_root = env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+    script.push_str("#!/usr/bin/env bash\n");
+    script.push_str("set -euo pipefail\n\n");
+    let _ = writeln!(
+        script,
+        "REPO_ROOT=\"${{REPO_ROOT:-{}}}\"",
+        shell_word(&repo_root.display().to_string())
+    );
+    if experiment_dir.is_absolute() {
+        let _ = writeln!(
+            script,
+            "EXP_DIR={}",
+            shell_word(&experiment_dir.display().to_string())
+        );
+    } else {
+        let _ = writeln!(
+            script,
+            "EXP_DIR=\"$REPO_ROOT/{}\"",
+            experiment_dir.display()
+        );
+    }
+    if Path::new(fixture_path).is_absolute() {
+        let _ = writeln!(script, "FIXTURE={}", shell_word(fixture_path));
+    } else {
+        let _ = writeln!(script, "FIXTURE=\"$REPO_ROOT/{fixture_path}\"");
+    }
+    script.push_str(
+        "export GIT_CEILING_DIRECTORIES=\"${GIT_CEILING_DIRECTORIES:-$REPO_ROOT/runs}\"\n",
+    );
+    let _ = writeln!(
+        script,
+        "MANIFEST={}",
+        shell_word(&manifest_path.display().to_string())
+    );
+    let _ = writeln!(script, "TASK_ID={}", shell_word(&task.id));
+    let _ = writeln!(script, "MODEL={}", shell_word(model));
+    script.push('\n');
+    script.push_str("if [[ ! -d \"$FIXTURE\" ]]; then\n");
+    script.push_str("  echo \"Fixture directory is missing: $FIXTURE\" >&2\n");
+    script.push_str("  exit 2\n");
+    script.push_str("fi\n\n");
+    script.push_str("if [[ ! -f \"$EXP_DIR/manifest.json\" ]]; then\n");
+    script.push_str("  cargo run --quiet -- init-experiment --dir \"$EXP_DIR\"\n");
+    script.push_str("fi\n");
+    script.push_str("mkdir -p \"$EXP_DIR/prompts\" \"$EXP_DIR/drift\" \"$EXP_DIR/raw/claude-json\" \"$EXP_DIR/validation\" \"$EXP_DIR/notes\"\n");
+    script.push_str("for existing in \"$EXP_DIR/baseline.jsonl\" \"$EXP_DIR/cache-friendly.jsonl\" \"$EXP_DIR/notes/run-log.tsv\"; do\n");
+    script.push_str("  if [[ -s \"$existing\" ]]; then\n");
+    script.push_str(
+        "    echo \"Refusing to overwrite non-empty experiment artifact: $existing\" >&2\n",
+    );
+    script.push_str("    exit 2\n");
+    script.push_str("  fi\n");
+    script.push_str("done\n");
+    script.push_str("printf 'run_id\\tclaude_status\\tvalidation_status\\tcondition\\tslice\\trepeat\\tphase\\n' > \"$EXP_DIR/notes/run-log.tsv\"\n\n");
+
+    for (index, prompt) in task.prompt_turns.iter().enumerate() {
+        let turn = index + 1;
+        let _ = writeln!(
+            script,
+            "cat > \"$EXP_DIR/prompts/{}-turn{turn}.txt\" <<'PROMPT_EOF'",
+            task.id
+        );
+        script.push_str(prompt);
+        if !prompt.ends_with('\n') {
+            script.push('\n');
+        }
+        script.push_str("PROMPT_EOF\n\n");
+    }
+
+    script.push_str("ensure_fixture_git() {\n");
+    script.push_str("  local top\n");
+    script.push_str(
+        "  top=\"$(cd \"$FIXTURE\" && git rev-parse --show-toplevel 2>/dev/null || true)\"\n",
+    );
+    script.push_str("  if [[ \"$top\" != \"$FIXTURE\" ]]; then\n");
+    script.push_str("    (cd \"$FIXTURE\" && git init -q)\n");
+    script.push_str("    (cd \"$FIXTURE\" && git add Cargo.toml Cargo.lock README.md src tests examples task-reset.sh task-validate.sh)\n");
+    script.push_str("    (cd \"$FIXTURE\" && git -c user.name='agentcheaper' -c user.email='agentcheaper@example.invalid' commit -q -m 'fixture baseline' >/dev/null 2>&1 || true)\n");
+    script.push_str("  fi\n");
+    script.push_str("  local exclude=\"$FIXTURE/.git/info/exclude\"\n");
+    script.push_str("  for pattern in '.baseline/' '.claude-trace/' 'target/'; do\n");
+    script.push_str("    grep -qxF \"$pattern\" \"$exclude\" 2>/dev/null || printf '%s\\n' \"$pattern\" >> \"$exclude\"\n");
+    script.push_str("  done\n");
+    script.push_str("}\n\n");
+    script.push_str("ensure_fixture_git\n\n");
+
+    script.push_str("reset_fixture() {\n");
+    script.push_str("  (cd \"$FIXTURE\" && bash task-reset.sh \"$TASK_ID\")\n");
+    script.push_str(
+        "  rm -f \"$FIXTURE/.cache-drift-probe\" \"$FIXTURE/.local-git-status-snapshot\"\n",
+    );
+    script.push_str("  rm -rf \"$FIXTURE/.local-memory\"\n");
+    script.push_str("}\n\n");
+
+    script.push_str("condition_flags() {\n");
+    script.push_str("  case \"$1\" in\n");
+    for condition in conditions {
+        let flags = condition
+            .flags
+            .iter()
+            .map(|flag| shell_word(flag))
+            .collect::<Vec<_>>()
+            .join(" ");
+        let _ = writeln!(
+            script,
+            "    {}) printf '%s\\n' {} ;;",
+            condition.id,
+            shell_word(&flags)
+        );
+    }
+    script.push_str("    *) echo \"unknown condition: $1\" >&2; return 2 ;;\n");
+    script.push_str("  esac\n");
+    script.push_str("}\n\n");
+
+    script.push_str("apply_drift() {\n");
+    script.push_str("  case \"$1\" in\n");
+    for slice in slices {
+        let _ = writeln!(script, "    {})", slice.id);
+        if slice.drift_actions.is_empty() {
+            script.push_str("      ;;\n");
+        } else {
+            for action in &slice.drift_actions {
+                let _ = writeln!(script, "      {action}");
+            }
+            script.push_str("      ;;\n");
+        }
+    }
+    script.push_str("    *) echo \"unknown slice: $1\" >&2; return 2 ;;\n");
+    script.push_str("  esac\n");
+    script.push_str("}\n\n");
+
+    script.push_str("run_one() {\n");
+    script.push_str("  local condition=\"$1\"\n");
+    script.push_str("  local slice=\"$2\"\n");
+    script.push_str("  local repeat=\"$3\"\n");
+    script.push_str("  local phase=\"$4\"\n");
+    script.push_str("  local run_id=\"${TASK_ID}-${slice}-${condition}-r${repeat}-${phase}\"\n");
+    script.push_str("  local validation_status=\"NA\"\n");
+    script.push_str("  local prompt_file=\"$EXP_DIR/prompts/${TASK_ID}-turn1.txt\"\n");
+    script.push_str("  local flag_string\n");
+    script.push_str("  if [[ ! -s \"$prompt_file\" ]]; then\n");
+    script.push_str("    echo \"Prompt file is missing or empty: $prompt_file\" >&2\n");
+    script.push_str("    return 2\n");
+    script.push_str("  fi\n");
+    script.push_str("  flag_string=\"$(condition_flags \"$condition\")\"\n");
+    script.push_str("  local extra=()\n");
+    script.push_str("  if [[ -n \"$flag_string\" ]]; then\n");
+    script.push_str("    read -r -a extra <<< \"$flag_string\"\n");
+    script.push_str("  fi\n");
+    script.push_str("  reset_fixture\n");
+    script.push_str("  if [[ \"$phase\" == \"measured\" ]]; then\n");
+    script.push_str("    (cd \"$FIXTURE\" && apply_drift \"$slice\")\n");
+    script.push_str("    (cd \"$FIXTURE\" && git status --short > \"$EXP_DIR/drift/${run_id}.git-status.txt\") || true\n");
+    script.push_str("  fi\n");
+    script.push_str("  echo \"BEGIN $run_id\"\n");
+    script.push_str("  set +e\n");
+    script.push_str("  (cd \"$FIXTURE\" && claude -p --model \"$MODEL\" --output-format json --no-session-persistence --permission-mode bypassPermissions \"${extra[@]}\" \"$(cat \"$prompt_file\")\") > \"$EXP_DIR/raw/claude-json/${run_id}.json\" 2> \"$EXP_DIR/raw/claude-json/${run_id}.stderr.txt\"\n");
+    script.push_str("  local claude_status=$?\n");
+    script.push_str("  if [[ \"$phase\" == \"measured\" && \"$claude_status\" -eq 0 ]]; then\n");
+    let _ = writeln!(
+        script,
+        "    (cd \"$FIXTURE\" && {}) > \"$EXP_DIR/validation/${{run_id}}.txt\" 2>&1",
+        task.validation
+    );
+    script.push_str("    validation_status=$?\n");
+    script.push_str("  fi\n");
+    script.push_str("  set -e\n");
+    script.push_str("  printf '%s\\t%s\\t%s\\t%s\\t%s\\t%s\\t%s\\n' \"$run_id\" \"$claude_status\" \"$validation_status\" \"$condition\" \"$slice\" \"$repeat\" \"$phase\" >> \"$EXP_DIR/notes/run-log.tsv\"\n");
+    script.push_str("  echo \"END $run_id claude_status=$claude_status validation_status=$validation_status\"\n");
+    script.push_str("  reset_fixture\n");
+    script.push_str("}\n\n");
+
+    for slice in slices {
+        for repeat in 1..=repeats {
+            for condition in conditions {
+                let _ = writeln!(
+                    script,
+                    "run_one {} {} {repeat} warm-up",
+                    shell_word(&condition.id),
+                    shell_word(&slice.id)
+                );
+            }
+            for condition in conditions {
+                let _ = writeln!(
+                    script,
+                    "run_one {} {} {repeat} measured",
+                    shell_word(&condition.id),
+                    shell_word(&slice.id)
+                );
+            }
+        }
+    }
+
+    script.push_str("\n: > \"$EXP_DIR/baseline.jsonl\"\n");
+    script.push_str(": > \"$EXP_DIR/cache-friendly.jsonl\"\n");
+    script.push_str("while IFS=$'\\t' read -r run_id claude_status validation_status condition slice repeat phase; do\n");
+    script.push_str("  [[ \"$run_id\" == \"run_id\" ]] && continue\n");
+    script.push_str("  [[ \"$phase\" == \"measured\" ]] || continue\n");
+    script.push_str("  [[ \"$claude_status\" == \"0\" ]] || continue\n");
+    script.push_str("  output=\"$EXP_DIR/baseline.jsonl\"\n");
+    script.push_str("  [[ \"$condition\" == \"cache-friendly\" ]] && output=\"$EXP_DIR/cache-friendly.jsonl\"\n");
+    script.push_str("  passed=false\n");
+    script.push_str("  [[ \"$validation_status\" == \"0\" ]] && passed=true\n");
+    script.push_str("  cargo run --quiet -- claude-json-import \\\n");
+    script.push_str("    --input \"$EXP_DIR/raw/claude-json/${run_id}.json\" \\\n");
+    script.push_str("    --run-id \"$run_id\" \\\n");
+    script.push_str("    --task-id \"$TASK_ID\" \\\n");
+    script.push_str("    --condition \"$condition\" \\\n");
+    script.push_str("    --slice \"$slice\" \\\n");
+    script.push_str("    --repeat-id \"$repeat\" \\\n");
+    script.push_str("    --phase \"$phase\" \\\n");
+    script.push_str("    --validation-path \"$EXP_DIR/validation/${run_id}.txt\" \\\n");
+    script.push_str("    --validation-passed \"$passed\" \\\n");
+    script.push_str("    --task-success \"$passed\" \\\n");
+    script.push_str("    --output \"$output\" >/dev/null\n");
+    script.push_str("done < \"$EXP_DIR/notes/run-log.tsv\"\n\n");
+    script.push_str("cargo run --quiet -- eval --baseline \"$EXP_DIR/baseline.jsonl\" --candidate \"$EXP_DIR/cache-friendly.jsonl\" | tee \"$EXP_DIR/eval.txt\"\n");
+    script.push_str("cargo run --quiet -- task-report --baseline \"$EXP_DIR/baseline.jsonl\" --candidate \"$EXP_DIR/cache-friendly.jsonl\" | tee \"$EXP_DIR/task-report.txt\"\n");
+    script.push_str("cargo run --quiet -- analysis-report --baseline \"$EXP_DIR/baseline.jsonl\" --candidate \"$EXP_DIR/cache-friendly.jsonl\" --output \"$EXP_DIR/analysis-report.md\"\n");
+    script
+}
+
 #[derive(Debug, Clone)]
 struct PilotTask {
     id: String,
@@ -2371,6 +3784,9 @@ fn print_pilot_call(
 }
 
 fn shell_word(value: &str) -> String {
+    if value.is_empty() {
+        return "''".to_string();
+    }
     if value
         .chars()
         .all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '-' | '_' | '.' | '/' | ':'))
@@ -2423,7 +3839,7 @@ fn run_init_experiment(dir: &Path) -> Result<i32, String> {
     );
     println!("  5. Compare with:");
     println!(
-        "     make-agents-cheaper eval --baseline {} --candidate {}",
+        "     agentcheaper eval --baseline {} --candidate {}",
         dir.join("baseline.jsonl").display(),
         dir.join("cache-friendly.jsonl").display()
     );
@@ -2524,7 +3940,7 @@ Cache-friendly:
 
 const EXPERIMENT_README_TEMPLATE: &str = r#"# Experiment Log
 
-This directory is an append-only experiment log for `make-agents-cheaper`.
+This directory is an append-only experiment log for `agentcheaper`.
 
 Required files:
 
@@ -2791,11 +4207,14 @@ impl RunStats {
 
 #[derive(Debug, Clone)]
 struct RunRecord {
+    run_id: String,
     task_id: String,
     slice: String,
+    repeat_id: Option<u64>,
     input_tokens: u64,
     cached_input_tokens: u64,
     output_tokens: u64,
+    turns_to_completion: Option<u64>,
     ttft_ms: Option<u64>,
     total_latency_ms: Option<u64>,
     validation_passed: bool,
@@ -2828,6 +4247,11 @@ impl RunRecord {
 
     fn from_json(value: &JsonValue) -> Self {
         Self {
+            run_id: value
+                .get("run_id")
+                .and_then(JsonValue::as_str)
+                .unwrap_or("unknown")
+                .to_string(),
             task_id: value
                 .get("task_id")
                 .and_then(JsonValue::as_str)
@@ -2838,9 +4262,11 @@ impl RunRecord {
                 .and_then(JsonValue::as_str)
                 .unwrap_or("unspecified")
                 .to_string(),
+            repeat_id: json_u64(value, "repeat_id").or_else(|| json_u64(value, "turn_index")),
             input_tokens: json_u64(value, "input_tokens").unwrap_or(0),
             cached_input_tokens: json_u64(value, "cached_input_tokens").unwrap_or(0),
             output_tokens: json_u64(value, "output_tokens").unwrap_or(0),
+            turns_to_completion: json_u64(value, "turns_to_completion"),
             ttft_ms: json_u64(value, "ttft_ms"),
             total_latency_ms: json_u64(value, "total_latency_ms"),
             validation_passed: json_bool(value, "validation_passed").unwrap_or(false),
@@ -2936,6 +4362,16 @@ fn truncate_for_table(value: &str, width: usize) -> String {
     } else {
         let mut truncated: String = value.chars().take(width.saturating_sub(1)).collect();
         truncated.push('~');
+        truncated
+    }
+}
+
+fn truncate_chars(value: &str, width: usize) -> String {
+    if value.chars().count() <= width {
+        value.to_string()
+    } else {
+        let mut truncated: String = value.chars().take(width.saturating_sub(13)).collect();
+        truncated.push_str("\n...[truncated]");
         truncated
     }
 }
@@ -3125,6 +4561,60 @@ env_key = "OPENAI_API_KEY"
         );
 
         let command = parse_args([
+            "tool-output-benchmark",
+            "--manifest",
+            "examples/tool-output/manifest.json",
+            "--output",
+            "docs/data/tool-output.csv",
+            "--markdown",
+            "docs/tool-output.md",
+        ])
+        .unwrap();
+        assert_eq!(
+            command,
+            Command::ToolOutputBenchmark {
+                manifest: PathBuf::from("examples/tool-output/manifest.json"),
+                output: Some(PathBuf::from("docs/data/tool-output.csv")),
+                markdown: Some(PathBuf::from("docs/tool-output.md"))
+            }
+        );
+
+        let command = parse_args([
+            "prefix-toy-benchmark",
+            "--manifest",
+            "examples/prefix-toy/manifest.json",
+            "--output",
+            "docs/data/prefix-toy.csv",
+            "--markdown",
+            "docs/prefix-toy.md",
+        ])
+        .unwrap();
+        assert_eq!(
+            command,
+            Command::PrefixToyBenchmark {
+                manifest: PathBuf::from("examples/prefix-toy/manifest.json"),
+                output: Some(PathBuf::from("docs/data/prefix-toy.csv")),
+                markdown: Some(PathBuf::from("docs/prefix-toy.md"))
+            }
+        );
+
+        let command = parse_args([
+            "evidence-diff",
+            "--input",
+            "session.jsonl",
+            "--output",
+            "code-changes.json",
+        ])
+        .unwrap();
+        assert_eq!(
+            command,
+            Command::EvidenceDiff {
+                input: PathBuf::from("session.jsonl"),
+                output: Some(PathBuf::from("code-changes.json"))
+            }
+        );
+
+        let command = parse_args([
             "eval",
             "--baseline",
             "a.jsonl",
@@ -3181,6 +4671,34 @@ env_key = "OPENAI_API_KEY"
                 experiment_dir: PathBuf::from("runs/pilot"),
                 slice: Some("dynamic-drift".to_string()),
                 repeats: 2
+            }
+        );
+
+        let command = parse_args([
+            "run-pilot",
+            "--manifest",
+            "suite.json",
+            "--task",
+            "docs-token-accounting",
+            "--experiment-dir",
+            "runs/pilot",
+            "--slice",
+            "dynamic-drift",
+            "--repeats",
+            "2",
+            "--execute",
+            "true",
+        ])
+        .unwrap();
+        assert_eq!(
+            command,
+            Command::RunPilot {
+                manifest: PathBuf::from("suite.json"),
+                task: "docs-token-accounting".to_string(),
+                experiment_dir: PathBuf::from("runs/pilot"),
+                slice: Some("dynamic-drift".to_string()),
+                repeats: 2,
+                execute: true
             }
         );
 
@@ -3327,9 +4845,54 @@ env_key = "OPENAI_API_KEY"
     }
 
     #[test]
+    fn extracts_apply_patch_evidence_diff() {
+        let event = json!({
+            "type": "tool_call",
+            "timestamp": "2026-05-12T00:00:00Z",
+            "tool_name": "apply_patch",
+            "call_id": "call-1",
+            "input": "*** Begin Patch\n*** Update File: src/lib.rs\n@@\n-old\n+new\n context\n*** End Patch\n"
+        });
+        let changes = extract_evidence_diffs(&[event]);
+        assert_eq!(changes.len(), 1);
+        let change = &changes[0];
+        assert_eq!(change.event_index, 0);
+        assert_eq!(change.tool_name.as_deref(), Some("apply_patch"));
+        assert_eq!(change.diff.kind, "apply_patch");
+        assert_eq!(change.diff.files, vec!["src/lib.rs".to_string()]);
+        assert_eq!(change.diff.additions, 1);
+        assert_eq!(change.diff.deletions, 1);
+        assert!(change.before.contains("old"));
+        assert!(change.after.contains("new"));
+        assert!(change.before.contains("# src/lib.rs"));
+    }
+
+    #[test]
+    fn extracts_unified_diff_evidence_diff_without_counting_headers() {
+        let event = json!({
+            "event": "function_call_output",
+            "name": "Bash",
+            "id": "call-2",
+            "result": {
+                "text": "diff --git a/README.md b/README.md\nindex 111..222 100644\n--- a/README.md\n+++ b/README.md\n@@ -1,2 +1,2 @@\n-old title\n+new title\n unchanged\n"
+            }
+        });
+        let changes = extract_evidence_diffs(&[event]);
+        assert_eq!(changes.len(), 1);
+        let change = &changes[0];
+        assert_eq!(change.diff.kind, "unified_diff");
+        assert_eq!(change.diff.files, vec!["README.md".to_string()]);
+        assert_eq!(change.diff.additions, 1);
+        assert_eq!(change.diff.deletions, 1);
+        assert!(change.before.contains("old title"));
+        assert!(change.after.contains("new title"));
+        assert!(!change.before.contains("+++ b/README.md"));
+    }
+
+    #[test]
     fn computes_run_stats() {
         let dir = env::temp_dir();
-        let path = dir.join("make-agents-cheaper-test.jsonl");
+        let path = dir.join("agentcheaper-test.jsonl");
         fs::write(
             &path,
             r#"{"input_tokens":100,"cached_input_tokens":60,"output_tokens":10,"validation_passed":true,"task_success":true,"actual_cost_usd":0.1}
@@ -3354,6 +4917,23 @@ env_key = "OPENAI_API_KEY"
         let by_task = stats_by_task(&records);
         assert_eq!(by_task.get("unknown").unwrap().records, 2);
         let _ = fs::remove_file(path);
+    }
+
+    #[test]
+    fn computes_tool_output_reduction() {
+        let (raw_bytes, compact_bytes, raw_tokens, compact_tokens, savings) =
+            tool_output_reduction("abcdefghijklmnop", "abcd").unwrap();
+        assert_eq!(raw_bytes, 16);
+        assert_eq!(compact_bytes, 4);
+        assert_eq!(raw_tokens, 4);
+        assert_eq!(compact_tokens, 1);
+        assert!((savings - 75.0).abs() < 0.000001);
+    }
+
+    #[test]
+    fn computes_common_prefix_len() {
+        assert_eq!(common_prefix_len("stable-prefix-A", "stable-prefix-B"), 14);
+        assert_eq!(common_prefix_len("dynamic-a", "stable-a"), 0);
     }
 
     #[test]
@@ -3420,7 +5000,7 @@ env_key = "OPENAI_API_KEY"
             .unwrap()
             .as_nanos();
         let dir = env::temp_dir().join(format!(
-            "make-agents-cheaper-trace-test-{}-{nanos}",
+            "agentcheaper-trace-test-{}-{nanos}",
             std::process::id()
         ));
         fs::create_dir_all(&dir).unwrap();
@@ -3470,7 +5050,7 @@ env_key = "OPENAI_API_KEY"
             .unwrap()
             .as_nanos();
         let dir = env::temp_dir().join(format!(
-            "make-agents-cheaper-claude-json-test-{}-{nanos}",
+            "agentcheaper-claude-json-test-{}-{nanos}",
             std::process::id()
         ));
         fs::create_dir_all(&dir).unwrap();
@@ -3547,7 +5127,7 @@ env_key = "OPENAI_API_KEY"
             .unwrap()
             .as_nanos();
         let dir = env::temp_dir().join(format!(
-            "make-agents-cheaper-init-test-{}-{nanos}",
+            "agentcheaper-init-test-{}-{nanos}",
             std::process::id()
         ));
 

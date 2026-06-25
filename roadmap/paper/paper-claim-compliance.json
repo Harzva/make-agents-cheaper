@@ -1,0 +1,70 @@
+{
+  "line_reports": [
+    {
+      "claim_boundary_report": "roadmap/analysis/prefix-cache-claim-boundary.json",
+      "claim_boundary_status": {
+        "claim_boundary_ready": true,
+        "negative_boundary_preserved": true
+      },
+      "evidence_line": "prefix-cache",
+      "forbidden_matches": [],
+      "line_passed": true,
+      "required_term_hits": {
+        "cache accounting is observable": true,
+        "fixed V2 dynamic-drift diagnostic": true,
+        "narrow claim": true
+      }
+    },
+    {
+      "claim_boundary_report": "roadmap/analysis/codeatlas-claim-boundary.json",
+      "claim_boundary_status": {
+        "claim_boundary_ready": true,
+        "negative_boundary_preserved": true
+      },
+      "evidence_line": "codeatlas-retrieval",
+      "forbidden_matches": [],
+      "line_passed": true,
+      "required_term_hits": {
+        "boundary-only for cost and latency": true,
+        "negative/boundary": true,
+        "not a retrieval-savings claim": true
+      }
+    },
+    {
+      "claim_boundary_report": "roadmap/analysis/cheapdoc-claim-boundary.json",
+      "claim_boundary_status": {
+        "claim_boundary_ready": true,
+        "negative_boundary_preserved": true
+      },
+      "evidence_line": "cheapdoc",
+      "forbidden_matches": [],
+      "line_passed": true,
+      "required_term_hits": {
+        "no external-provider model-in-the-loop edit result yet": true,
+        "not an external-provider model-in-the-loop edit claim": true,
+        "representation-level smoke claim": true
+      }
+    }
+  ],
+  "paper_dir": "paper",
+  "schema": "agentcheaper.paper_claim_compliance.v1",
+  "section_files": [
+    "paper/sections/0_abstract.tex",
+    "paper/sections/1_introduction.tex",
+    "paper/sections/2_related_work.tex",
+    "paper/sections/3_method.tex",
+    "paper/sections/4_system_experiments.tex",
+    "paper/sections/5_results_discussion.tex",
+    "paper/sections/6_limitations_reproducibility.tex",
+    "paper/sections/7_conclusion.tex",
+    "paper/sections/A_appendix.tex"
+  ],
+  "summary": {
+    "forbidden_match_count": 0,
+    "interpretation": "This machine audit checks that the paper sections preserve the generated claim-boundary reports. It is a text-level guardrail, not a substitute for human submission review.",
+    "lines_checked": 3,
+    "lines_passed": 3,
+    "missing_required_term_count": 0,
+    "paper_claim_compliance_passed": true
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "schema": "harzva.agentcheaper.mvp_tasks.v1",
+  "benchmark": "AgentCheaper Eval Center MVP v1",
+  "description": "Small no-model-first matrix for validating scorecard, scorers, and Atlas export before live model runs.",
+  "lines": [
+    {
+      "id": "prefix-cache",
+      "tasks": 3,
+      "arms": ["baseline", "cache_friendly", "naive_short_prompt"],
+      "repeats": 2,
+      "requiredGate": "validation parity and observable cache accounting for paid-input claims"
+    },
+    {
+      "id": "code-retrieval",
+      "tasks": 3,
+      "arms": ["rg_terms", "full_context", "codeatlas_compact", "semble_optional"],
+      "repeats": 1,
+      "requiredGate": "metric selftest plus expected target recall checks"
+    },
+    {
+      "id": "compact-doc",
+      "tasks": 3,
+      "arms": ["raw_html_full_context", "markdown_conversion", "cheapdoc_compact_view_plus_patch", "headroom_optional"],
+      "repeats": 1,
+      "requiredGate": "patch validity and render preservation"
+    },
+    {
+      "id": "code-repair",
+      "tasks": 2,
+      "arms": ["rg_terms_context", "full_context", "codeatlas_context", "semble_context_optional"],
+      "repeats": 2,
+      "requiredGate": "test command pass/fail and unrelated-change guard"
+    }
+  ],
+  "requiredOutputs": [
+    "benchmarks/eval-center/runs/<stamp>/manifest.json",
+    "benchmarks/eval-center/runs/<stamp>/cells.jsonl",
+    "benchmarks/eval-center/runs/<stamp>/summary.json",
+    "benchmarks/eval-center/runs/<stamp>/scorecard.json",
+    "benchmarks/eval-center/runs/<stamp>/claim-boundary.md",
+    "docs/release/agentcheaper-scorecard.json"
+  ],
+  "noModelFirst": true
+}

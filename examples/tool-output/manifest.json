@@ -1,0 +1,29 @@
+{
+  "description": "Toy RTK-style benchmark fixtures for raw tool output vs compact output. These are text-reduction examples, not provider billing logs.",
+  "cases": [
+    {
+      "name": "git status dirty repo",
+      "raw": "git-status.raw.txt",
+      "compact": "git-status.compact.txt",
+      "target_savings_pct": 70
+    },
+    {
+      "name": "cargo test success",
+      "raw": "cargo-test-success.raw.txt",
+      "compact": "cargo-test-success.compact.txt",
+      "target_savings_pct": 80
+    },
+    {
+      "name": "cargo test failure",
+      "raw": "cargo-test-failure.raw.txt",
+      "compact": "cargo-test-failure.compact.txt",
+      "target_savings_pct": 80
+    },
+    {
+      "name": "rg many matches",
+      "raw": "rg-many-matches.raw.txt",
+      "compact": "rg-many-matches.compact.txt",
+      "target_savings_pct": 75
+    }
+  ]
+}

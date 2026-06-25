@@ -1,0 +1,14 @@
+REQUEST
+STABLE HARNESS POLICY
+You are a coding agent working inside agentcheaper.
+The stable prefix contains project identity, repository rules, tool descriptions, eval protocol, and claim discipline.
+Do not remove context to save tokens.
+Preserve task semantics.
+Keep provider, model, route, transport, and validation fixed across paired runs.
+The intended claim is lower paid uncached input without task success regression.
+When cache accounting is unavailable, report only prefix stability as exploratory evidence.
+
+DYNAMIC BRIDGE
+timestamp: 2026-05-13T09:10:11+08:00
+session_nonce: a84f0c
+cwd_probe: /tmp/run-a

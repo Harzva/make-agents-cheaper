@@ -1,0 +1,19 @@
+REQUEST
+STABLE TOOL SCHEMA PREFIX
+tool Bash: execute shell command with working directory and timeout
+tool Read: read local files without editing
+tool Edit: replace exact text in one file
+tool ApplyPatch: apply a structured patch
+tool UpdatePlan: maintain task progress
+stable task contract:
+- inspect before editing
+- keep changes narrow
+- run cargo test after Rust changes
+- keep generated raw traces ignored
+- summarize claims with guardrails
+
+DYNAMIC IDE DIAGNOSTICS
+open_file: src/main.rs
+cursor_line: 1284
+diagnostic: unused variable raw_tokens
+diagnostic: trailing whitespace in references/claude-code-hooks-github-repos.md

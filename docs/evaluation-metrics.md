@@ -1,6 +1,6 @@
 # Evaluation Metrics
 
-`make-agents-cheaper` should prove two things at the same time:
+`agentcheaper` should prove two things at the same time:
 
 1. The agent workflow becomes cheaper.
 2. The agent does not become worse at the task.
@@ -33,7 +33,7 @@ The benchmark should therefore compare two agent harness configurations while ke
 
 ## Implemented CLI Checks
 
-The first implementation provides six executable pieces:
+The implementation provides several executable evidence surfaces:
 
 | Command | Purpose | Framework change needed? |
 | --- | --- | --- |
@@ -43,6 +43,10 @@ The first implementation provides six executable pieces:
 | `breakpoints` | Inspect explicit `cache_control` breakpoint placement | No for trace analysis; yes to choose breakpoints |
 | `eval` | Compare baseline vs cache-friendly JSONL runs, optionally with provider prices | No |
 | `task-report` | Print per-task token usage and cache-hit rows | No |
+| `analysis-report` | Generate paper-facing aggregate and per-slice tables | No |
+| `prefix-toy-benchmark` | Compare dynamic-first vs stable-first request fixtures | No model call |
+| `tool-output-benchmark` | Compare raw vs compact tool-output fixtures | No model call |
+| `evidence-diff` | Extract tool-claimed code-change evidence from session logs | No |
 | `compact-template` | Print a stable-first reactivation template | No |
 
 The skill layer should start with detection and measurement. A native agent framework such as `cheapcode` can later move these policies into prompt assembly, tool registry, and session lifecycle.
@@ -203,7 +207,7 @@ The core claim is valid only when:
 ```text
 cached tokens go up
 uncached input goes down
-estimated cost goes down
+observed or estimated cost goes down when output/tool behavior is comparable
 latency does not regress
 task success does not regress
 ```

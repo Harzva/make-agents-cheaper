@@ -1,0 +1,147 @@
+{
+  "schema": "harzva.agentcheaper.related_work.v1",
+  "generatedAt": "2026-06-25T00:00:00Z",
+  "purpose": "Related-work benchmark sources for AgentCheaper Eval Center. Local paths are optional study checkouts, not vendored runtime dependencies.",
+  "sources": [
+    {
+      "id": "ponytail",
+      "name": "Ponytail",
+      "repo": "https://github.com/DietrichGebert/ponytail",
+      "localPath": "repohub/ponytail",
+      "observedRevision": "a945778",
+      "category": "agentic-ablation",
+      "benchmarkAssets": [
+        "benchmarks/agentic/tasks.py",
+        "benchmarks/agentic/run.py",
+        "benchmarks/results/2026-06-18-agentic.md"
+      ],
+      "importedIdeas": [
+        "task x arm x model x repeat cells",
+        "isolated workspaces",
+        "git diff LOC",
+        "deterministic correct/safe gates",
+        "good/bad scorer references",
+        "offline rescore"
+      ],
+      "agentcheaperUse": [
+        "agentic-cost harness",
+        "code-repair scorer selftests",
+        "quality gates before efficiency claims"
+      ]
+    },
+    {
+      "id": "headroom",
+      "name": "Headroom",
+      "repo": "https://github.com/headroomlabs-ai/headroom",
+      "localPath": "repohub/headroom",
+      "observedRevision": "8aab8f22",
+      "category": "context-compression",
+      "benchmarkAssets": [
+        "wiki/benchmarks.md",
+        "benchmarks/comprehensive_eval.py",
+        "benchmarks/compression_benchmark.py",
+        "benchmarks/real_world_agent_benchmark.py",
+        "benchmarks/prefix_cache_benchmark.py"
+      ],
+      "importedIdeas": [
+        "compression ratio paired with accuracy preservation",
+        "F1/ROUGE/semantic similarity",
+        "real agent workload replay",
+        "adversarial and worst-case compression checks",
+        "prefix-cache strategy comparison"
+      ],
+      "agentcheaperUse": [
+        "cheapdoc compact artifact line",
+        "tool-output compaction line",
+        "prefix-cache external baseline"
+      ]
+    },
+    {
+      "id": "semble",
+      "name": "Semble",
+      "repo": "https://github.com/MinishLab/semble",
+      "localPath": "repohub/semble",
+      "observedRevision": "41c36f7",
+      "category": "code-retrieval",
+      "benchmarkAssets": [
+        "benchmarks/README.md",
+        "benchmarks/run_benchmark.py",
+        "benchmarks/token_efficiency.py",
+        "benchmarks/results/*.json"
+      ],
+      "importedIdeas": [
+        "NDCG@10",
+        "query latency percentiles",
+        "index latency",
+        "token-to-recall curves",
+        "expected tokens to first relevant hit",
+        "strong lexical and embedding baselines"
+      ],
+      "agentcheaperUse": [
+        "CodeAtlas retrieval benchmark upgrade",
+        "optional external baseline",
+        "language and query-category breakdown"
+      ]
+    },
+    {
+      "id": "swe-bench",
+      "name": "SWE-bench / SWE-bench Verified",
+      "repo": "https://github.com/swe-bench/SWE-bench",
+      "localPath": null,
+      "observedRevision": null,
+      "category": "repo-level-repair",
+      "benchmarkAssets": [
+        "issue-to-patch tasks",
+        "test-based validation"
+      ],
+      "importedIdeas": [
+        "repository-level repair should be judged by executable tests",
+        "verified task curation",
+        "reproducible environment setup"
+      ],
+      "agentcheaperUse": [
+        "optional code-repair external slice",
+        "end-to-end CodeAtlas repair claim gate"
+      ]
+    },
+    {
+      "id": "aider-polyglot",
+      "name": "Aider benchmark / Polyglot",
+      "repo": "https://github.com/Aider-AI/polyglot-benchmark",
+      "localPath": null,
+      "observedRevision": null,
+      "category": "small-code-editing",
+      "benchmarkAssets": [
+        "multi-language edit tasks",
+        "unit-test pass rate"
+      ],
+      "importedIdeas": [
+        "small executable edits across languages",
+        "edit-format success",
+        "retry loop with test feedback"
+      ],
+      "agentcheaperUse": [
+        "low-cost repair tasks before SWE-bench-scale runs"
+      ]
+    },
+    {
+      "id": "coderag-style",
+      "name": "CodeRAG-style retrieval evaluations",
+      "repo": "https://code-rag-bench.github.io/",
+      "localPath": null,
+      "observedRevision": null,
+      "category": "retrieval-to-generation",
+      "benchmarkAssets": [
+        "retrieval metrics",
+        "downstream generation or repair metrics"
+      ],
+      "importedIdeas": [
+        "separate retrieval quality from generation success",
+        "join them only for end-to-end usefulness claims"
+      ],
+      "agentcheaperUse": [
+        "CodeAtlas retrieval-to-repair claim boundary"
+      ]
+    }
+  ]
+}

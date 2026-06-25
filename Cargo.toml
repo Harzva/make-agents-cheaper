@@ -1,8 +1,8 @@
 [package]
-name = "make-agents-cheaper"
+name = "agentcheaper"
 version = "0.1.0"
 edition = "2021"
-description = "Rust CLI for improving prompt cache hit rate in coding-agent workflows"
+description = "CLI for reducing paid uncached input and measuring coding-agent cost"
 license = "MIT"
 
 [dependencies]

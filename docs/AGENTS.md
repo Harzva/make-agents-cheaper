@@ -21,7 +21,7 @@ Always keep these distinctions visible when relevant:
 - development assistant: Codex;
 - studied harness: Claude Code;
 - backend route/model: MiMo, for example `mimo-v2.5-pro`;
-- measurement layer: `make-agents-cheaper` audit/eval;
+- measurement layer: `agentcheaper` audit/eval;
 - reuse layer: `cheaper-skill-for-claude`.
 
 ## Trace And Log Policy
