@@ -11,6 +11,10 @@ AgentCheaper is a CLI and evaluation toolkit for reducing **paid uncached input*
 [![npm](https://img.shields.io/badge/npm-npx%20github%20install-c2410c.svg)](#install)
 [![Scorecard](https://img.shields.io/badge/scorecard-77.15%20boundary-f59e0b.svg)](docs/evidence/agentcheaper-scorecard.json)
 
+<p align="center">
+  <img src="docs/figures/fixed-prefix-cache-explainer.png" alt="AgentCheaper fixed-prefix prompt-cache explainer" width="860">
+</p>
+
 ## Why
 
 Long coding-agent sessions repeatedly send large stable prefixes:
@@ -22,6 +26,10 @@ Long coding-agent sessions repeatedly send large stable prefixes:
 - session and routing metadata
 
 Prompt caching can make that repeated prefix cheaper, but only if the provider sees the same beginning again. AgentCheaper helps you inspect and improve the parts you can control.
+
+<p align="center">
+  <img src="docs/figures/claude-cache-dynamic-system-move.png" alt="Stable project context moved before dynamic session state for better prompt-cache reuse" width="860">
+</p>
 
 ```mermaid
 flowchart LR
@@ -190,6 +198,33 @@ The direct `agentcheaper codeatlas` subcommands are planned. The integrated Pyth
 
 AgentCheaper keeps its evaluation logic in the same product repository so users can inspect the scoring method.
 
+References:
+
+- Anthropic prompt caching documents the cumulative order `tools -> system -> messages` and content-block cache breakpoints:
+  <https://platform.claude.com/docs/en/build-with-claude/prompt-caching>
+- Claude Code CLI documents `--exclude-dynamic-system-prompt-sections` as moving dynamic system-prompt sections into the first user message:
+  <https://code.claude.com/docs/en/cli-usage>
+
+### Prefix-Cache Evidence Snapshot
+
+The fixed V2 dynamic-drift diagnostic supports the narrow prefix-cache claim: moving dynamic harness state later reduced paid uncached input while preserving task success.
+
+<p align="center">
+  <img src="docs/figures/v2-prefix-fixed-diagnostic.svg" alt="V2 fixed-prefix diagnostic chart" width="820">
+</p>
+
+Summary:
+
+- Cache hit rate improved from 91.66% to 97.67%.
+- Paid uncached input fell from 30,082 to 7,817 tokens (0.260x).
+- Observed cost fell from $0.366976 to $0.258237 (0.704x).
+- Validation and task success stayed at 3/3 vs 3/3.
+- Output tokens increased slightly, from 2,054 to 2,224, so tool-output optimization remains a separate future layer.
+
+The earlier V2 mixed/negative pilot is retained as a regression case. Diagnosis found a behavioral outlier plus fixture Git-isolation leakage; after fixing absolute prompt paths and fixture-local Git state, the bounded 3-repeat diagnostic returned to the expected direction. This is an incremental prefix optimization: it reduces repeated paid input, but it does not guarantee that tool calls, output verbosity, or agent trajectory will become cheaper.
+
+See [docs/v2-prefix-fixed-diagnostic.md](docs/v2-prefix-fixed-diagnostic.md), [docs/v2-regression-diagnosis.md](docs/v2-regression-diagnosis.md), and [docs/data/v2-prefix-fixed-diagnostic-summary.csv](docs/data/v2-prefix-fixed-diagnostic-summary.csv) for the derived, commit-safe data. Raw run logs stay ignored under `runs/`.
+
 Current public scorecard:
 
 | Line | Score | Status | Evidence |
@@ -200,6 +235,12 @@ Current public scorecard:
 | CheapDoc | 78.00 | supported narrowly | compact document representation smoke |
 | Agentic Cost | 72.00 | boundary | MVP combines live prefix-cache accounting and local proxies |
 | Overall | 77.15 | boundary | [scorecard JSON](docs/evidence/agentcheaper-scorecard.json) |
+
+The V2 direct-json pilot did **not** support a broad savings claim; it is kept as negative evidence so regressions and failed slices stay visible.
+
+<p align="center">
+  <img src="docs/figures/v2-direct-json-pilot.svg" alt="V2 direct-json pilot chart showing mixed and negative evidence" width="820">
+</p>
 
 Run scorer self-tests:
 
